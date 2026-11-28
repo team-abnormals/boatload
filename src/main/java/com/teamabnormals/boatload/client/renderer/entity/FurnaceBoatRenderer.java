@@ -82,7 +82,7 @@ public class FurnaceBoatRenderer extends EntityRenderer<FurnaceBoat> {
 			}
 		}
 
-		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight);
+		BoatloadUtil.renderBoatText(boat, poseStack, buffer, packedLight);
 		poseStack.popPose();
 		super.render(boat, entityYaw, partialTicks, poseStack, buffer, packedLight);
 	}

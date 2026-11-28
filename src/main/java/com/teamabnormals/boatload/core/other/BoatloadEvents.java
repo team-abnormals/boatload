@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -32,56 +33,52 @@ public class BoatloadEvents {
 		Player player = event.getEntity();
 		ItemStack stack = event.getItemStack();
 
-		if (event.getTarget() instanceof Boat boat) {
-			IDataManager data = (IDataManager) boat;
-
-			if (BoatloadConfig.COMMON.bannerBoats.get()) {
-				ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
-
-				if (stack.getItem() instanceof BannerItem && banner.isEmpty()) {
-					level.playSound(null, boat, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.4F, 0.8F);
-					ItemStack copyStack = stack.copy();
-					copyStack.setCount(1);
-					stack.consume(1, player);
-					data.setValue(BoatloadTrackedData.BANNER, copyStack);
-					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-					event.setCanceled(true);
-					return;
-				}
-
-				if (stack.is(Tags.Items.TOOLS_SHEAR) && !banner.isEmpty()) {
-					level.playSound(null, boat, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
-					boat.spawnAtLocation(banner, boat.getBbHeight());
-					stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-					data.setValue(BoatloadTrackedData.BANNER, ItemStack.EMPTY);
-					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-					event.setCanceled(true);
-					return;
-				}
-			}
+		if (event.getTarget() instanceof VehicleEntity vehicle) {
+			IDataManager data = (IDataManager) vehicle;
 
 			if (stack.getItem() instanceof DyeItem dyeItem) {
 				DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
-
 				if (dyeItem.getDyeColor() != textColor) {
-					level.playSound(null, boat, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+					level.playSound(null, vehicle, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
 					stack.consume(1, player);
 					data.setValue(BoatloadTrackedData.TEXT_COLOR, dyeItem.getDyeColor());
 					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
 					event.setCanceled(true);
 				}
-			}
+			} else {
+				boolean inkSac = stack.is(Items.INK_SAC);
+				boolean glowInkSac = stack.is(Items.GLOW_INK_SAC);
+				boolean hasGlowingText = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
 
-			boolean inkSac = stack.is(Items.INK_SAC);
-			boolean glowInkSac = stack.is(Items.GLOW_INK_SAC);
-			boolean hasGlowingText = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
+				if ((inkSac && hasGlowingText) || (glowInkSac && !hasGlowingText)) {
+					level.playSound(null, vehicle, glowInkSac ? SoundEvents.GLOW_INK_SAC_USE : SoundEvents.INK_SAC_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+					stack.consume(1, player);
+					data.setValue(BoatloadTrackedData.HAS_GLOWING_TEXT, !hasGlowingText);
+					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+					event.setCanceled(true);
+				} else if (vehicle instanceof Boat boat && BoatloadConfig.COMMON.bannerBoats.get()) {
+					ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
 
-			if ((inkSac && hasGlowingText) || (glowInkSac && !hasGlowingText)) {
-				level.playSound(null, boat, glowInkSac ? SoundEvents.GLOW_INK_SAC_USE : SoundEvents.INK_SAC_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
-				stack.consume(1, player);
-				data.setValue(BoatloadTrackedData.HAS_GLOWING_TEXT, !hasGlowingText);
-				event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-				event.setCanceled(true);
+					if (stack.getItem() instanceof BannerItem && banner.isEmpty()) {
+						level.playSound(null, boat, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.4F, 0.8F);
+						ItemStack copyStack = stack.copy();
+						copyStack.setCount(1);
+						stack.consume(1, player);
+						data.setValue(BoatloadTrackedData.BANNER, copyStack);
+						event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+						event.setCanceled(true);
+						return;
+					}
+
+					if (stack.is(Tags.Items.TOOLS_SHEAR) && !banner.isEmpty()) {
+						level.playSound(null, boat, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+						boat.spawnAtLocation(banner, boat.getBbHeight());
+						stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+						data.setValue(BoatloadTrackedData.BANNER, ItemStack.EMPTY);
+						event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+						event.setCanceled(true);
+					}
+				}
 			}
 		}
 	}
@@ -99,7 +96,7 @@ public class BoatloadEvents {
 
 	@SubscribeEvent
 	public static void onRenderNameTag(RenderNameTagEvent event) {
-		if (event.getEntity() instanceof Boat) {
+		if (event.getEntity() instanceof VehicleEntity) {
 			event.setCanRender(TriState.FALSE);
 		}
 	}

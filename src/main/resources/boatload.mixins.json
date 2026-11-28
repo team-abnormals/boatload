@@ -16,7 +16,8 @@
   "client": [
     "client.BoatRendererMixin",
     "client.ChestBoatModelMixin",
-    "client.EntityRendererMixin"
+    "client.EntityRendererMixin",
+    "client.MinecartRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

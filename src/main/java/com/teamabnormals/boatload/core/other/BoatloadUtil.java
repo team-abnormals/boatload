@@ -23,11 +23,14 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -151,42 +154,48 @@ public class BoatloadUtil {
 		poseStack.popPose();
 	}
 
-	public static void renderText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, isRaft(boat) ? 0.055D : 0.085D, 0.626D, 63.0F);
+	public static void renderMinecartText(AbstractMinecart minecart, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+		BoatloadUtil.renderText(minecart, poseStack, buffer, packedLight, 0.015F, 0.05D, 0.501D, 38.0F, true);
+	}
+
+	public static void renderBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, isRaft(boat) ? 0.055D : 0.085D, 0.626D, 63.0F, false);
 	}
 
 	public static void renderLargeBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 		if (!isRaft(boat)) {
-			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.085D, 0.782D, 126.0F);
+			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, 0.085D, 0.782D, 126.0F, false);
 		} else {
-			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.055D, 1.251D, 91.0F);
+			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, 0.055D, 1.251D, 91.0F, false);
 		}
 	}
 
-	public static void renderText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double heightOffset, double sideOffset, float textStart) {
-		if (boat.hasCustomName() && boat instanceof IDataManager data) {
+	public static void renderText(VehicleEntity vehicle, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float scale, double heightOffset, double sideOffset, float textStart, boolean centered) {
+		if (vehicle.hasCustomName() && vehicle instanceof IDataManager data) {
 			Font font = Minecraft.getInstance().font;
 
-			Component name = boat.getCustomName().copy().withStyle(ChatFormatting.ITALIC);
 			int color = data.getValue(BoatloadTrackedData.TEXT_COLOR).getTextColor();
 			boolean glowing = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
+			MutableComponent name = vehicle.getCustomName().copy();
+			if (!centered) {
+				name = name.withStyle(ChatFormatting.ITALIC);
+			}
 
-			BoatloadUtil.renderText(name, color, glowing, font, poseStack, buffer, packedLight, heightOffset, sideOffset, textStart, true);
-			BoatloadUtil.renderText(name, color, glowing, font, poseStack, buffer, packedLight, heightOffset, sideOffset, textStart, false);
+			BoatloadUtil.renderText(name, color, glowing, font, poseStack, buffer, packedLight, scale, heightOffset, sideOffset, textStart, true, centered);
+			BoatloadUtil.renderText(name, color, glowing, font, poseStack, buffer, packedLight, scale, heightOffset, sideOffset, textStart, false, centered);
 		}
 	}
 
-	public static void renderText(Component name, int textColor, boolean glowing, Font font, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double heightOffset, double sideOffset, float textStart, boolean left) {
+	public static void renderText(Component name, int textColor, boolean glowing, Font font, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float scale, double heightOffset, double sideOffset, float textStart, boolean left, boolean centered) {
 		FormattedCharSequence line = font.split(name, (int) textStart * 2).getFirst();
 
 		poseStack.pushPose();
 		poseStack.translate(0.0D, -heightOffset, (left ? -1.0D : 1.0D) * sideOffset);
 		poseStack.mulPose(Axis.YP.rotationDegrees(left ? 0.0F : 180.0F));
 
-		float scale = 0.013F;
 		poseStack.scale(scale, scale, scale);
 
-		float x = -textStart;
+		float x = centered ? -font.width(line) / 2.0F : -textStart;
 		float y = -4.0F;
 
 		int color = FastColor.ARGB32.color(FastColor.as8BitChannel(0.75F), textColor);

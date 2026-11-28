@@ -43,6 +43,7 @@ public class Boatload {
 		BoatloadMenuTypes.MENU_TYPES.register(bus);
 		BoatloadDataComponents.DATA_COMPONENTS.register(bus);
 		BoatloadConditionSerializers.CONDITION_SERIALIZERS.register(bus);
+		BoatloadRecipeSerializers.RECIPE_SERIALIZERS.register(bus);
 
 		bus.addListener(this::commonSetup);
 		bus.addListener(this::clientSetup);

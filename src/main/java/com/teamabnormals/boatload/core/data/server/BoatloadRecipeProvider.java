@@ -3,8 +3,10 @@ package com.teamabnormals.boatload.core.data.server;
 import com.google.common.collect.Maps;
 import com.teamabnormals.blueprint.core.api.conditions.BlueprintAndCondition;
 import com.teamabnormals.blueprint.core.api.conditions.ConfigValueCondition;
+import com.teamabnormals.boatload.common.ChestVehicleRecipe;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadConditionSerializers;
 import com.teamabnormals.boatload.core.registry.BoatloadItems;
@@ -12,13 +14,10 @@ import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.ModConfigSpec;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -35,14 +34,16 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	}
 
 	@Override
-	protected void buildRecipes(RecipeOutput consumer) {
-		woodenBoat(consumer, BoatloadItems.CRIMSON_BOAT.get(), Blocks.CRIMSON_PLANKS);
-		woodenBoat(consumer, BoatloadItems.WARPED_BOAT.get(), Blocks.WARPED_PLANKS);
-		chestBoat(consumer, BoatloadItems.CRIMSON_CHEST_BOAT.get(), BoatloadItems.CRIMSON_BOAT.get());
-		chestBoat(consumer, BoatloadItems.WARPED_CHEST_BOAT.get(), BoatloadItems.WARPED_BOAT.get());
+	protected void buildRecipes(RecipeOutput output) {
+		woodenBoat(output, BoatloadItems.CRIMSON_BOAT.get(), Blocks.CRIMSON_PLANKS);
+		woodenBoat(output, BoatloadItems.WARPED_BOAT.get(), Blocks.WARPED_PLANKS);
+		chestBoat(output, BoatloadItems.CRIMSON_CHEST_BOAT.get(), BoatloadItems.CRIMSON_BOAT.get());
+		chestBoat(output, BoatloadItems.WARPED_CHEST_BOAT.get(), BoatloadItems.WARPED_BOAT.get());
 
-		BoatloadUtil.getFurnaceBoats().forEach(boat -> furnaceBoat(consumer, boat, boat.getType().boat().get()));
-		BoatloadUtil.getLargeBoats().forEach(boat -> largeBoat(consumer, boat, boat.getType().boat().get(), boat.getType().planks().get()));
+		SpecialRecipeBuilder.special(ChestVehicleRecipe::new).save(output, Boatload.MOD_ID + ":chest_vehicle");
+
+		BoatloadUtil.getFurnaceBoats().forEach(boat -> furnaceBoat(output, boat, boat.getType().boat().get()));
+		BoatloadUtil.getLargeBoats().forEach(boat -> largeBoat(output, boat, boat.getType().boat().get(), boat.getType().planks().get()));
 	}
 
 	public static void boatRecipes(RecipeOutput consumer, BoatloadBoatType boatType) {
@@ -57,7 +58,7 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	}
 
 	public static void chestBoat(RecipeOutput consumer, ItemLike chestBoat, ItemLike boat) {
-		ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, chestBoat).requires(DifferenceIngredient.of(Ingredient.of(Tags.Items.CHESTS_WOODEN), Ingredient.of(Tags.Items.CHESTS_TRAPPED))).requires(boat).group("chest_boat").unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, chestBoat).requires(BoatloadItemTags.CHESTS_ALLOWED_IN_VEHICLES).requires(boat).group("chest_boat").unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
 	}
 
 	public static void furnaceBoat(RecipeOutput consumer, ItemLike furnaceBoat, ItemLike boat) {

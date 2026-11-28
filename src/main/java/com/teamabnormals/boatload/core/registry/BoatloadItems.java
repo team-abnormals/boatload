@@ -3,16 +3,27 @@ package com.teamabnormals.boatload.core.registry;
 import com.mojang.datafixers.util.Pair;
 import com.teamabnormals.blueprint.core.util.item.CreativeModeTabContentsPopulator;
 import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
+import net.minecraft.world.item.CreativeModeTab.TabVisibility;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
+
+import java.util.Arrays;
 
 import static net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES;
 import static net.minecraft.world.item.crafting.Ingredient.of;
 
+@EventBusSubscriber(modid = Boatload.MOD_ID)
 public class BoatloadItems {
 	public static final BoatloadItemSubRegistryHelper ITEMS = Boatload.REGISTRY_HELPER.getItemSubHelper();
 
@@ -71,5 +82,20 @@ public class BoatloadItems {
 						CRIMSON_BOAT, CRIMSON_CHEST_BOAT, CRIMSON_FURNACE_BOAT, LARGE_CRIMSON_BOAT,
 						WARPED_BOAT, WARPED_CHEST_BOAT, WARPED_FURNACE_BOAT, LARGE_WARPED_BOAT
 				);
+	}
+
+	@SubscribeEvent(priority = EventPriority.LOWEST)
+	public static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
+		if (!BoatloadConfig.COMMON.furnaceBoats.get()) {
+			removeItems(event, BoatloadBoatType.values().stream().map(type -> type.furnaceBoat().get()).toArray(Item[]::new));
+		}
+
+		if (!BoatloadConfig.COMMON.largeBoats.get()) {
+			removeItems(event, BoatloadBoatType.values().stream().map(type -> type.largeBoat().get()).toArray(Item[]::new));
+		}
+	}
+
+	private static void removeItems(BuildCreativeModeTabContentsEvent event, ItemLike... items) {
+		Arrays.stream(items).forEach(item -> event.remove(new ItemStack(item), TabVisibility.PARENT_AND_SEARCH_TABS));
 	}
 }

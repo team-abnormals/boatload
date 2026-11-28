@@ -17,7 +17,7 @@ public class BoatloadConfig {
 		public final BooleanValue bannerDropsWhenBroken;
 
 		public final BooleanValue variantChestVehicles;
-		public final BooleanValue dynamicVariantChestVehicleRecipe;
+		public final BooleanValue additionalVariantChestVehicles;
 
 		public Common(ModConfigSpec.Builder builder) {
 			builder.push("items");
@@ -29,7 +29,7 @@ public class BoatloadConfig {
 			builder.pop();
 			builder.push("chest_vehicles");
 			this.variantChestVehicles = builder.comment("If vehicles with chests will render the specific chest variant they were crafted with").define("Variant chest vehicles", true);
-			this.dynamicVariantChestVehicleRecipe = builder.comment("If the recipe used to craft vehicles with chests will be determined dynamically", "This is only needed if vehicles with Ender or trapped chests are enabled").define("Dynamic variant chest vehicle recipe", false);
+			this.additionalVariantChestVehicles = builder.comment("If additional non-wooden chests can be put in vehicles", "Anything in #boatload:additional_chests_allowed_in_vehicles, which by default is only Ender Chests").define("Additional variant chest vehicles", true);
 			builder.pop();
 			builder.pop();
 		}

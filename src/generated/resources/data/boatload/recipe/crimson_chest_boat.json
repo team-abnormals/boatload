@@ -4,13 +4,7 @@
   "group": "chest_boat",
   "ingredients": [
     {
-      "type": "neoforge:difference",
-      "base": {
-        "tag": "c:chests/wooden"
-      },
-      "subtracted": {
-        "tag": "c:chests/trapped"
-      }
+      "tag": "c:chests/allowed_in_vehicles"
     },
     {
       "item": "boatload:crimson_boat"

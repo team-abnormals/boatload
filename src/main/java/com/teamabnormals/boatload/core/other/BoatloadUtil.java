@@ -6,7 +6,6 @@ import com.mojang.math.Axis;
 import com.teamabnormals.blueprint.client.renderer.HasBlueprintBoatType;
 import com.teamabnormals.blueprint.common.entity.BlueprintBoat;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
-import com.teamabnormals.blueprint.core.registry.BlueprintBoatTypes.BlueprintBoatType;
 import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
@@ -62,13 +61,9 @@ public class BoatloadUtil {
 	public static boolean isNetherBoat(Entity entity) {
 		if (entity instanceof BoatloadBoat boat) {
 			return boat.getBoatloadBoatType().fireproof();
-		}
-
-		BlueprintBoatType typeData = null;
-		if (entity instanceof HasBlueprintBoatType boat) {
+		} else if (entity instanceof HasBlueprintBoatType boat) {
 			return BoatloadBoatType.getType(boat.getBoatType().getName()).fireproof();
 		}
-
 		return false;
 	}
 
@@ -162,9 +157,9 @@ public class BoatloadUtil {
 
 	public static void renderLargeBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 		if (!isRaft(boat)) {
-			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight,  0.085D, 0.782D, 126.0F);
+			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.085D, 0.782D, 126.0F);
 		} else {
-			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight,  0.055D, 1.251D, 91.0F);
+			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.055D, 1.251D, 91.0F);
 		}
 	}
 

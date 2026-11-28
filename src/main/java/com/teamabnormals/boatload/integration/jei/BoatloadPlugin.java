@@ -1,0 +1,55 @@
+package com.teamabnormals.boatload.integration.jei;
+
+import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.other.BoatloadItemTags;
+import com.teamabnormals.boatload.integration.jei.ChestVehicleRecipeMaker.ChestVehicleCategoryExtension;
+import com.teamabnormals.boatload.integration.jei.ChestVehicleRecipeMaker.JEIChestVehicleRecipe;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+
+import java.util.List;
+
+@JeiPlugin
+public class BoatloadPlugin implements IModPlugin {
+
+	@Override
+	public ResourceLocation getPluginUid() {
+		return Boatload.location(Boatload.MOD_ID);
+	}
+
+	@Override
+	public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
+		registration.getCraftingCategory().addExtension(JEIChestVehicleRecipe.class, new ChestVehicleCategoryExtension());
+	}
+
+	@Override
+	public void registerRecipes(IRecipeRegistration registration) {
+		if (BoatloadConfig.COMMON.variantChestVehicles.get()) {
+			registration.addRecipes(RecipeTypes.CRAFTING, ChestVehicleRecipeMaker.createRecipes());
+		}
+	}
+
+	@Override
+	public void onRuntimeAvailable(IJeiRuntime runtime) {
+		RecipeManager recipeManager = Minecraft.getInstance().getConnection().getRecipeManager();
+		List<RecipeHolder<CraftingRecipe>> recipes = recipeManager.getRecipes().stream()
+				.filter(holder -> holder.value() instanceof ShapelessRecipe)
+				.filter(holder -> holder.value().getResultItem(Minecraft.getInstance().level.registryAccess())
+						.is(BoatloadItemTags.VEHICLES_WITH_CHESTS))
+				.map(holder -> (RecipeHolder<CraftingRecipe>) holder)
+				.toList();
+
+		runtime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, recipes);
+	}
+}

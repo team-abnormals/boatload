@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
@@ -40,6 +41,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class BoatloadUtil {
+	public static final Component ENDER_CHEST_TITLE = Component.translatable("container.enderchest");
 
 	public static List<Item> getItems() {
 		List<Item> items = Lists.newArrayList();

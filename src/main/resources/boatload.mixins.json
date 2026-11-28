@@ -6,8 +6,11 @@
   "refmap": "boatload.refmap.json",
   "mixins": [
     "BoatMixin",
+    "ChestBoatMixin",
+    "ContainerEntityMixin",
     "EntityMixin",
     "EntityTypeMixin",
+    "InvWrapperMixin",
     "ShapelessRecipeMixin",
     "VehicleEntityMixin"
   ],

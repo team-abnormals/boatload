@@ -73,7 +73,16 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 		if (chest != null) {
 			ResourceLocation chestLocation = chest.getItem().getItemHolder().getKey().location().withPrefix("item/" + this.text + "/");
 			TextureAtlasSprite sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
-			if (!sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
+			ResourceLocation name = sprite.contents().name();
+
+			if (name.equals(MissingTextureAtlasSprite.getLocation()) && chestLocation.getPath().contains("trapped_")) {
+				String path = chestLocation.getPath().replace("trapped_", "");
+				chestLocation = chestLocation.withPath(path);
+				sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
+				name = sprite.contents().name();
+			}
+
+			if (!name.equals(MissingTextureAtlasSprite.getLocation())) {
 				poseStack.pushPose();
 				poseStack.scale(-1.0F, 1.0F, -1.0F);
 				itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, createChestModel(sprite));

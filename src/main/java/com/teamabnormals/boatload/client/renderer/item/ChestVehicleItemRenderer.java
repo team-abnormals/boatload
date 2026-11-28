@@ -127,7 +127,9 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 	}
 
 	private static BakedModel bakeGeneratedModel(TextureAtlasSprite sprite) {
-		List<BlockElement> elements = List.of(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), Map.of(Direction.SOUTH, new BlockElementFace(null, 0, "layer1", new BlockFaceUV(new float[]{0F, 0F, 16F, 16F}, 0))), null, true));
+		List<BlockElement> elements = List.of(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), Map.of(
+				Direction.SOUTH, new BlockElementFace(null, 0, "layer1", new BlockFaceUV(new float[]{0F, 0F, 16F, 16F}, 0)),
+				Direction.NORTH, new BlockElementFace(null, 0, "layer1", new BlockFaceUV(new float[]{16F, 0F, 0F, 16F}, 0))), null, true));
 		List<BakedQuad> quads = UnbakedGeometryHelper.bakeElements(elements, material -> sprite, new SimpleModelState(Transformation.identity()));
 		Map<Direction, List<BakedQuad>> culledFaces = new EnumMap<>(Direction.class);
 

@@ -1,9 +1,10 @@
 package com.teamabnormals.boatload.core.mixin;
 
+import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.core.HolderLookup.Provider;
-import net.minecraft.core.NonNullList;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,7 +25,9 @@ public class ShapelessRecipeMixin {
 
 	@Inject(method = "matches(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/world/level/Level;)Z", at = @At("RETURN"), cancellable = true)
 	private void matchChestBoat(CraftingInput input, Level level, CallbackInfoReturnable<Boolean> cir) {
-		if (cir.getReturnValue() || input.ingredientCount() != 2 || input.size() != 2)
+		if (cir.getReturnValue() || input.ingredientCount() != 2 || input.size() != 2
+				|| !BoatloadConfig.COMMON.variantChestVehicles.get()
+				|| !BoatloadConfig.COMMON.dynamicVariantChestVehicleRecipe.get())
 			return;
 
 		int chestSlot = -1;
@@ -56,13 +59,13 @@ public class ShapelessRecipeMixin {
 	@Inject(method = "assemble(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"), cancellable = true)
 	private void assemble(CraftingInput input, Provider registries, CallbackInfoReturnable<ItemStack> cir) {
 		ItemStack result = cir.getReturnValue();
-		if (result.is(ItemTags.CHEST_BOATS) || result.getItem() == Items.CHEST_MINECART) { // TODO: Item Tag (vehicles_with_chests)
+		if (result.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.COMMON.variantChestVehicles.get()) {
 			for (int i = 0; i < input.size(); i++) {
 				ItemStack inputStack = input.getItem(i);
-				if (inputStack.is(Tags.Items.CHESTS)) { // TODO: Item Tag (vehicle_chests)
+				if (inputStack.is(BoatloadItemTags.ALLOWED_IN_CHEST_VEHICLES)) {
 					result.set(BoatloadDataComponents.CHEST, new ItemStackWrapper(inputStack.copy()));
 					cir.setReturnValue(result);
-					break;
+					return;
 				}
 			}
 		}

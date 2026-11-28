@@ -24,7 +24,6 @@ public class InvWrapperMixin {
 	private void insertItem(int slot, ItemStack stack, boolean simulate, CallbackInfoReturnable<ItemStack> cir) {
 		if (this.inv instanceof ContainerEntity entity && entity instanceof IDataManager data && data.getValue(BoatloadTrackedData.CHEST).is(Items.ENDER_CHEST)) {
 			cir.setReturnValue(stack);
-			cir.cancel();
 		}
 	}
 
@@ -32,7 +31,6 @@ public class InvWrapperMixin {
 	private void extractItem(int slot, int amount, boolean simulate, CallbackInfoReturnable<ItemStack> cir) {
 		if (this.inv instanceof ContainerEntity entity && entity instanceof IDataManager data && data.getValue(BoatloadTrackedData.CHEST).is(Items.ENDER_CHEST)) {
 			cir.setReturnValue(ItemStack.EMPTY);
-			cir.cancel();
 		}
 	}
 }

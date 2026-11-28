@@ -2,6 +2,7 @@ package com.teamabnormals.boatload.core.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
@@ -27,7 +28,11 @@ public abstract class VehicleEntityMixin extends Entity {
 	private void addExtraComponent(Item dropItem, CallbackInfo ci, @Local ItemStack stack) {
 		ItemStack banner = ((IDataManager) this).getValue(BoatloadTrackedData.BANNER);
 		if (!banner.isEmpty()) {
-			stack.set(BoatloadDataComponents.BANNER.get(), new ItemStackWrapper(banner));
+			if (BoatloadConfig.COMMON.bannerDropsWhenBroken.get()) {
+				this.spawnAtLocation(stack);
+			} else {
+				stack.set(BoatloadDataComponents.BANNER.get(), new ItemStackWrapper(banner));
+			}
 		}
 
 		ItemStack chest = ((IDataManager) this).getValue(BoatloadTrackedData.CHEST);

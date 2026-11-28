@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "boatload:config",
+      "value": "large_boats"
+    }
+  ],
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "group": "large_boat",

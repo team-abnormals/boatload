@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "boatload:config",
+      "value": "large_boats"
+    }
+  ],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_boat": {

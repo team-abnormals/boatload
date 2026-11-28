@@ -1,6 +1,7 @@
 package com.teamabnormals.boatload.core.mixin;
 
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -35,7 +36,7 @@ public abstract class BoatMixin extends Entity {
 	private void addBannerInteraction(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> info) {
 		ItemStack itemstack = player.getItemInHand(hand);
 
-		if (this.getBanner().isEmpty() && itemstack.getItem() instanceof BannerItem) {
+		if (this.getBanner().isEmpty() && itemstack.getItem() instanceof BannerItem && BoatloadConfig.COMMON.bannerBoats.get()) {
 			ItemStack itemstack1 = itemstack.copy();
 			itemstack1.setCount(1);
 			if (!player.getAbilities().instabuild) {

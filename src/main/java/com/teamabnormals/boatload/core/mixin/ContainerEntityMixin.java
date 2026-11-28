@@ -15,11 +15,9 @@ import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 
-@Mixin({
-		MinecartChest.class,
-		ChestBoat.class
-})
+@Mixin({MinecartChest.class, ChestBoat.class})
 public abstract class ContainerEntityMixin implements ContainerEntity {
+
 	@Override
 	public @NotNull InteractionResult interactWithContainerVehicle(Player player) {
 		ItemStack stack = ((IDataManager) this).getValue(BoatloadTrackedData.CHEST);

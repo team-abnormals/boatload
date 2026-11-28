@@ -1,9 +1,14 @@
 package com.teamabnormals.boatload.core.data.server;
 
+import com.google.common.collect.Maps;
+import com.teamabnormals.blueprint.core.api.conditions.BlueprintAndCondition;
+import com.teamabnormals.blueprint.core.api.conditions.ConfigValueCondition;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadUtil;
+import com.teamabnormals.boatload.core.registry.BoatloadConditionSerializers;
 import com.teamabnormals.boatload.core.registry.BoatloadItems;
+import com.teamabnormals.woodworks.core.registry.WoodworksConditionSerializers;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
@@ -11,14 +16,21 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
+import org.apache.logging.log4j.core.pattern.AbstractStyleNameConverter.Blue;
 
 import java.util.concurrent.CompletableFuture;
 
+import static com.teamabnormals.boatload.core.BoatloadConfig.COMMON;
+
 public class BoatloadRecipeProvider extends RecipeProvider {
 	public static final ModLoadedCondition BOATLOADED = new ModLoadedCondition(Boatload.MOD_ID);
+
+	public static final ConfigValueCondition FURNACE_BOATS_ENABLED = config(COMMON.furnaceBoats, "furnace_boats");
+	public static final ConfigValueCondition LARGE_BOATS_ENABLED = config(COMMON.largeBoats, "large_boats");
 
 	public BoatloadRecipeProvider(PackOutput output, CompletableFuture<Provider> provider) {
 		super(output, provider);
@@ -42,8 +54,8 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	public static void boatRecipes(RecipeOutput consumer, ItemLike boat, ItemLike chestBoat, ItemLike furnaceBoat, ItemLike largeBoat, ItemLike planks) {
 		woodenBoat(consumer, boat, planks);
 		chestBoat(consumer, chestBoat, boat);
-		furnaceBoatBuilder(furnaceBoat, boat).save(consumer.withConditions(BOATLOADED));
-		largeBoatBuilder(largeBoat, boat, planks).save(consumer.withConditions(BOATLOADED));
+		furnaceBoatBuilder(furnaceBoat, boat).save(consumer.withConditions(new BlueprintAndCondition(BOATLOADED, FURNACE_BOATS_ENABLED)));
+		largeBoatBuilder(largeBoat, boat, planks).save(consumer.withConditions(new BlueprintAndCondition(BOATLOADED, LARGE_BOATS_ENABLED)));
 	}
 
 	public static void chestBoat(RecipeOutput consumer, ItemLike chestBoat, ItemLike boat) {
@@ -51,7 +63,7 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	}
 
 	public static void furnaceBoat(RecipeOutput consumer, ItemLike furnaceBoat, ItemLike boat) {
-		furnaceBoatBuilder(furnaceBoat, boat).save(consumer);
+		furnaceBoatBuilder(furnaceBoat, boat).save(consumer.withConditions(FURNACE_BOATS_ENABLED));
 	}
 
 	public static ShapelessRecipeBuilder furnaceBoatBuilder(ItemLike furnaceBoat, ItemLike boat) {
@@ -59,10 +71,14 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	}
 
 	public static void largeBoat(RecipeOutput consumer, ItemLike largeBoat, ItemLike boat, ItemLike planks) {
-		largeBoatBuilder(largeBoat, boat, planks).save(consumer);
+		largeBoatBuilder(largeBoat, boat, planks).save(consumer.withConditions(LARGE_BOATS_ENABLED));
 	}
 
 	public static ShapedRecipeBuilder largeBoatBuilder(ItemLike largeBoat, ItemLike boat, ItemLike planks) {
 		return ShapedRecipeBuilder.shaped(RecipeCategory.TRANSPORTATION, largeBoat).define('#', planks).define('B', boat).pattern("#B#").pattern("###").group("large_boat").unlockedBy("has_boat", has(ItemTags.BOATS));
+	}
+
+	public static ConfigValueCondition config(ModConfigSpec.ConfigValue<?> value, String key) {
+		return new ConfigValueCondition(BoatloadConditionSerializers.CONFIG.get(), value, key, Maps.newHashMap(), false);
 	}
 }

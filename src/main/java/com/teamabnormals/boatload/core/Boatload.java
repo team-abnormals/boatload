@@ -8,10 +8,7 @@ import com.teamabnormals.boatload.core.data.server.BoatloadBlockTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadItemTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadRecipeProvider;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
-import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
-import com.teamabnormals.boatload.core.registry.BoatloadEntityTypes;
-import com.teamabnormals.boatload.core.registry.BoatloadItems;
-import com.teamabnormals.boatload.core.registry.BoatloadMenuTypes;
+import com.teamabnormals.boatload.core.registry.*;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.registries.Registries;
@@ -22,7 +19,9 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
@@ -36,17 +35,21 @@ public class Boatload {
 	public static final String MOD_ID = "boatload";
 	public static final RegistryHelper REGISTRY_HELPER = RegistryHelper.create(MOD_ID, helper -> helper.putSubHelper(Registries.ITEM, new BoatloadItemSubRegistryHelper(helper)));
 
-	public Boatload(IEventBus bus) {
+	public Boatload(IEventBus bus, ModContainer container) {
 		BoatloadTrackedData.registerTrackedData();
 
 		BoatloadItems.ITEMS.register(bus);
 		BoatloadEntityTypes.ENTITY_TYPES.register(bus);
 		BoatloadMenuTypes.MENU_TYPES.register(bus);
 		BoatloadDataComponents.DATA_COMPONENTS.register(bus);
+		BoatloadConditionSerializers.CONDITION_SERIALIZERS.register(bus);
 
 		bus.addListener(this::commonSetup);
 		bus.addListener(this::clientSetup);
 		bus.addListener(this::dataSetup);
+
+		container.registerConfig(Type.COMMON, BoatloadConfig.COMMON_SPEC);
+		container.registerConfig(Type.CLIENT, BoatloadConfig.CLIENT_SPEC);
 	}
 
 	private void commonSetup(FMLCommonSetupEvent event) {

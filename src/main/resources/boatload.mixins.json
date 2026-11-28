@@ -11,6 +11,7 @@
     "EntityMixin",
     "EntityTypeMixin",
     "InvWrapperMixin",
+    "ItemStackMixin",
     "ShapelessRecipeMixin",
     "VehicleEntityMixin"
   ],

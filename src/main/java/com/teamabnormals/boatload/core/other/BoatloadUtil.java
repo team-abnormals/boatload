@@ -12,6 +12,7 @@ import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -25,10 +26,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.item.BannerItem;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -41,6 +40,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class BoatloadUtil {
+	public static final String WITH_KEY = "tooltip.boatload.with";
 	public static final Component ENDER_CHEST_TITLE = Component.translatable("container.enderchest");
 
 	public static List<Item> getItems() {
@@ -72,15 +72,19 @@ public class BoatloadUtil {
 		return typeData != null && BoatloadBoatType.getType(typeData.getName()).fireproof();
 	}
 
+	public static Component getDynamicChestBoatName(ItemLike item, ItemStackWrapper chest) {
+		return Component.translatable(WITH_KEY, new ItemStack(item).getHoverName(), chest.getItem().getHoverName());
+	}
+
 	public static boolean shouldShowOriginalChest() {
-		return false;
+		return !BoatloadConfig.COMMON.variantChestVehicles.get();
 	}
 
 	public static void renderChest(Boat boat, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 		ItemStack stack = ((IDataManager) boat).getValue(BoatloadTrackedData.CHEST);
 		if (stack.getItem() instanceof BlockItem block) {
 			BlockState state = block.getBlock().defaultBlockState();
-			if (state.getRenderShape() != RenderShape.INVISIBLE) {
+			if (state.getRenderShape() != RenderShape.INVISIBLE && BoatloadConfig.COMMON.variantChestVehicles.get()) {
 				poseStack.pushPose();
 				float f = 12.0F / 14.0F;
 				poseStack.scale(f, f, f);

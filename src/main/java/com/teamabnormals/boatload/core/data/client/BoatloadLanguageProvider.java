@@ -18,6 +18,8 @@ public class BoatloadLanguageProvider extends BlueprintLanguageProvider {
 
 	@Override
 	protected void addTranslations() {
+		this.add(BoatloadUtil.WITH_KEY, "%s with %s");
+
 		this.add(BoatloadEntityTypes.FURNACE_BOAT.get(), "Boat with Furnace");
 		this.add(BoatloadEntityTypes.LARGE_BOAT.get(), "Large Boat");
 

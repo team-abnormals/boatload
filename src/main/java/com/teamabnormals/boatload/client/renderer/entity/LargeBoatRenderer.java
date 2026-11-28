@@ -10,6 +10,7 @@ import com.teamabnormals.boatload.client.model.WideRaftModel;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadModelLayers;
+import com.teamabnormals.boatload.core.other.BoatloadUtil;
 import net.minecraft.client.model.ListModel;
 import net.minecraft.client.model.WaterPatchModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -45,41 +46,43 @@ public class LargeBoatRenderer extends EntityRenderer<LargeBoat> {
 		}
 	}
 
-	public void render(LargeBoat entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
-		matrixStackIn.pushPose();
-		matrixStackIn.translate(0.0D, 0.375D, 0.0D);
-		matrixStackIn.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
-		float f = (float) entityIn.getHurtTime() - partialTicks;
-		float f1 = entityIn.getDamage() - partialTicks;
+	@Override
+	public void render(LargeBoat boat, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+		poseStack.pushPose();
+		poseStack.translate(0.0D, 0.375D, 0.0D);
+		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
+		float f = (float) boat.getHurtTime() - partialTicks;
+		float f1 = boat.getDamage() - partialTicks;
 		if (f1 < 0.0F) {
 			f1 = 0.0F;
 		}
 
 		if (f > 0.0F) {
-			matrixStackIn.mulPose(Axis.XP.rotationDegrees(Mth.sin(f) * f * f1 / 10.0F * (float) entityIn.getHurtDir()));
+			poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(f) * f * f1 / 10.0F * (float) boat.getHurtDir()));
 		}
 
-		float f2 = entityIn.getBubbleAngle(partialTicks);
+		float f2 = boat.getBubbleAngle(partialTicks);
 		if (!Mth.equal(f2, 0.0F)) {
-			matrixStackIn.mulPose((new Quaternionf()).setAngleAxis(entityIn.getBubbleAngle(partialTicks) * ((float) Math.PI / 180F), 1.0F, 0.0F, 1.0F));
+			poseStack.mulPose((new Quaternionf()).setAngleAxis(boat.getBubbleAngle(partialTicks) * ((float) Math.PI / 180F), 1.0F, 0.0F, 1.0F));
 		}
 
-		Pair<ResourceLocation, ListModel<LargeBoat>> pair = getModelWithLocation(entityIn);
+		Pair<ResourceLocation, ListModel<LargeBoat>> pair = getModelWithLocation(boat);
 		ResourceLocation boatLocation = pair.getFirst();
 		ListModel<LargeBoat> boatModel = pair.getSecond();
-		matrixStackIn.scale(-1.0F, -1.0F, 1.0F);
-		matrixStackIn.mulPose(Axis.YP.rotationDegrees(90.0F));
-		boatModel.setupAnim(entityIn, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
-		VertexConsumer ivertexbuilder = bufferIn.getBuffer(boatModel.renderType(boatLocation));
-		boatModel.renderToBuffer(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY);
-		if (!entityIn.isUnderWater()) {
-			VertexConsumer vertexconsumer1 = bufferIn.getBuffer(RenderType.waterMask());
+		poseStack.scale(-1.0F, -1.0F, 1.0F);
+		poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
+		boatModel.setupAnim(boat, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
+		VertexConsumer ivertexbuilder = buffer.getBuffer(boatModel.renderType(boatLocation));
+		boatModel.renderToBuffer(poseStack, ivertexbuilder, packedLight, OverlayTexture.NO_OVERLAY);
+		if (!boat.isUnderWater()) {
+			VertexConsumer vertexconsumer1 = buffer.getBuffer(RenderType.waterMask());
 			if (boatModel instanceof WaterPatchModel waterpatchmodel) {
-				waterpatchmodel.waterPatch().render(matrixStackIn, vertexconsumer1, packedLightIn, OverlayTexture.NO_OVERLAY);
+				waterpatchmodel.waterPatch().render(poseStack, vertexconsumer1, packedLight, OverlayTexture.NO_OVERLAY);
 			}
 		}
-		matrixStackIn.popPose();
-		super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+		BoatloadUtil.renderLargeBoatText(boat, poseStack, buffer, packedLight);
+		poseStack.popPose();
+		super.render(boat, entityYaw, partialTicks, poseStack, buffer, packedLight);
 	}
 
 	@Override

@@ -14,7 +14,9 @@ import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -22,9 +24,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.ItemLike;
@@ -33,7 +36,6 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 import java.util.List;
@@ -142,6 +144,41 @@ public class BoatloadUtil {
 
 			poseStack.popPose();
 		}
+		poseStack.popPose();
+	}
+
+	public static void renderText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.626D, 63.0F);
+	}
+
+	public static void renderLargeBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.782D, 126.0F);
+	}
+
+	public static void renderText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double sideOffset, float textStart) {
+		if (boat.hasCustomName()) {
+			Font font = Minecraft.getInstance().font;
+			BoatloadUtil.renderText(font, boat.getCustomName(), poseStack, buffer, packedLight, sideOffset, textStart, true);
+			BoatloadUtil.renderText(font, boat.getCustomName(), poseStack, buffer, packedLight, sideOffset, textStart, false);
+		}
+	}
+
+	public static void renderText(Font font, Component name, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double sideOffset, float textStart, boolean left) {
+		FormattedCharSequence line = font.split(name.copy().withStyle(ChatFormatting.ITALIC), (int) textStart * 2).getFirst();
+
+		poseStack.pushPose();
+		poseStack.translate(0.0D, -0.085D, (left ? -1.0D : 1.0D) * sideOffset);
+		poseStack.mulPose(Axis.YP.rotationDegrees(left ? 0.0F : 180.0F));
+
+		float scale = 0.013F;
+		poseStack.scale(scale, scale, scale);
+
+		int color = FastColor.ARGB32.color(
+				FastColor.as8BitChannel(0.75F),
+				DyeColor.WHITE.getTextColor()
+		);
+
+		font.drawInBatch(line, -textStart, -4.0F, color, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 		poseStack.popPose();
 	}
 }

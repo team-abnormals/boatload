@@ -15,14 +15,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 @Mixin(EntityType.class)
 public abstract class EntityTypeMixin {
 
-	@Inject(method = "createDefaultStackConfig", at = @At(value = "HEAD"), cancellable = true)
-	private static <T extends Entity> void createDefaultStackConfig(ServerLevel serverLevel, ItemStack stack, Player player, CallbackInfoReturnable<Consumer<T>> cir) {
-		Consumer<T> consumer = entity -> {
+	@Inject(method = "createDefaultStackConfig", at = @At("RETURN"), cancellable = true)
+	private static <T extends Entity> void createDefaultStackConfig(ServerLevel serverLevel, ItemStack stack, @Nullable Player player, CallbackInfoReturnable<Consumer<T>> cir) {
+		Consumer<T> boatloadConsumer = entity -> {
 			if (stack.has(BoatloadDataComponents.CHEST)) {
 				ItemStack chestStack = stack.get(BoatloadDataComponents.CHEST).getItem();
 				((IDataManager) entity).setValue(BoatloadTrackedData.CHEST, chestStack);
@@ -36,10 +37,9 @@ public abstract class EntityTypeMixin {
 				((IDataManager) entity).setValue(BoatloadTrackedData.BANNER, stack.get(BoatloadDataComponents.BANNER).getItem());
 			}
 		};
-		if (cir.getReturnValue() != null) {
-			cir.setReturnValue(cir.getReturnValue().andThen(consumer));
-		} else {
-			cir.setReturnValue(consumer);
-		}
+
+		Consumer<T> original = cir.getReturnValue();
+
+		cir.setReturnValue(original == null ? boatloadConsumer : original.andThen(boatloadConsumer));
 	}
 }

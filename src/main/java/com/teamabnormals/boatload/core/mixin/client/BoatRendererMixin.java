@@ -21,4 +21,9 @@ public abstract class BoatRendererMixin {
 			BoatloadUtil.renderChest(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
 		}
 	}
+
+	@Inject(method = "render(Lnet/minecraft/world/entity/vehicle/Boat;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V"))
+	private void renderBoatName(Boat boat, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
+		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight);
+	}
 }

@@ -3,12 +3,15 @@ package com.teamabnormals.boatload.common.item;
 import com.teamabnormals.boatload.common.dispenser.BoatloadBoatDispenseItemBehavior;
 import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -56,7 +59,7 @@ public class BoatloadBoatItem extends Item {
 			}
 
 			if (raytraceresult.getType() == HitResult.Type.BLOCK) {
-				BoatloadBoat boatentity = this.getBoatEntity(worldIn, raytraceresult, itemstack);
+				BoatloadBoat boatentity = this.getBoatEntity(worldIn, raytraceresult, itemstack, playerIn);
 				boatentity.setBoatloadBoatType(this.type);
 				boatentity.setYRot(playerIn.getYRot());
 				if (!worldIn.noCollision(boatentity, boatentity.getBoundingBox().inflate(-0.1D))) {
@@ -78,8 +81,12 @@ public class BoatloadBoatItem extends Item {
 		}
 	}
 
-	protected BoatloadBoat getBoatEntity(Level level, HitResult result, ItemStack stack) {
-		return this.getBoatEntity(level, result.getLocation().x, result.getLocation().y, result.getLocation().z, stack);
+	protected BoatloadBoat getBoatEntity(Level level, HitResult result, ItemStack stack, Player player) {
+		BoatloadBoat boat = this.getBoatEntity(level, result.getLocation().x, result.getLocation().y, result.getLocation().z, stack);
+		if (level instanceof ServerLevel serverlevel) {
+			EntityType.<Boat>createDefaultStackConfig(serverlevel, stack, player).accept(boat);
+		}
+		return boat;
 	}
 
 	protected BoatloadBoat getBoatEntity(Level level, double x, double y, double z, ItemStack stack) {

@@ -29,7 +29,7 @@ public final class ChestVehicleRecipeMaker {
 
 	public static List<RecipeHolder<CraftingRecipe>> createRecipes() {
 		List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
-		addRecipes(recipes, Ingredient.of(BoatloadItemTags.CHESTS_ALLOWED_IN_VEHICLES), false);
+		addRecipes(recipes, Ingredient.of(BoatloadItemTags.BASE_CHESTS_ALLOWED_IN_VEHICLES), false);
 		addRecipes(recipes, Ingredient.of(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES), true);
 		return recipes;
 	}

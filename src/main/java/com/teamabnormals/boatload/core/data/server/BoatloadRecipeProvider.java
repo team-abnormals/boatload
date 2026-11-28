@@ -58,7 +58,7 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	}
 
 	public static void chestBoat(RecipeOutput consumer, ItemLike chestBoat, ItemLike boat) {
-		ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, chestBoat).requires(BoatloadItemTags.CHESTS_ALLOWED_IN_VEHICLES).requires(boat).group("chest_boat").unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, chestBoat).requires(BoatloadItemTags.BASE_CHESTS_ALLOWED_IN_VEHICLES).requires(boat).group("chest_boat").unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
 	}
 
 	public static void furnaceBoat(RecipeOutput consumer, ItemLike furnaceBoat, ItemLike boat) {

@@ -1,0 +1,6 @@
+{
+  "values": [
+    "#c:chests/allowed_in_vehicles",
+    "#boatload:additional_chests_allowed_in_vehicles"
+  ]
+}

@@ -11,6 +11,7 @@
     "EntityTypeMixin",
     "InvWrapperMixin",
     "ItemStackMixin",
+    "ShapelessRecipeMixin",
     "VehicleEntityMixin"
   ],
   "client": [

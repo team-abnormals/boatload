@@ -6,7 +6,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 public class BoatloadItemTags {
-	public static final TagKey<Item> CHESTS_ALLOWED_IN_VEHICLES = TagUtil.itemTag("c", "chests/allowed_in_vehicles");
+	public static final TagKey<Item> BASE_CHESTS_ALLOWED_IN_VEHICLES = TagUtil.itemTag("c", "chests/allowed_in_vehicles");
+	public static final TagKey<Item> CHESTS_ALLOWED_IN_VEHICLES = itemTag("chests_allowed_in_vehicles");
 	public static final TagKey<Item> ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES = itemTag("additional_chests_allowed_in_vehicles");
 	public static final TagKey<Item> VEHICLES_WITH_CHESTS = itemTag("vehicles_with_chests");
 

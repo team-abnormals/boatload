@@ -26,7 +26,14 @@ public abstract class VehicleEntityMixin extends Entity {
 
 	@Inject(method = "destroy(Lnet/minecraft/world/item/Item;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;set(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;", shift = At.Shift.AFTER))
 	private void addExtraComponent(Item dropItem, CallbackInfo ci, @Local ItemStack stack) {
-		ItemStack banner = ((IDataManager) this).getValue(BoatloadTrackedData.BANNER);
+		IDataManager data = (IDataManager) this;
+
+		if (this.hasCustomName()) {
+			stack.set(BoatloadDataComponents.TEXT_COLOR, data.getValue(BoatloadTrackedData.TEXT_COLOR));
+			stack.set(BoatloadDataComponents.HAS_GLOWING_TEXT, data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT));
+		}
+
+		ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
 		if (!banner.isEmpty()) {
 			if (BoatloadConfig.COMMON.bannerDropsWhenBroken.get()) {
 				this.spawnAtLocation(stack);
@@ -35,7 +42,7 @@ public abstract class VehicleEntityMixin extends Entity {
 			}
 		}
 
-		ItemStack chest = ((IDataManager) this).getValue(BoatloadTrackedData.CHEST);
+		ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
 		if (!chest.isEmpty()) {
 			stack.set(BoatloadDataComponents.CHEST.get(), new ItemStackWrapper(chest));
 		}

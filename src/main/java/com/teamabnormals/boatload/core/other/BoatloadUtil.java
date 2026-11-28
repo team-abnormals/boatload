@@ -3,8 +3,8 @@ package com.teamabnormals.boatload.core.other;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.teamabnormals.blueprint.client.renderer.HasBlueprintBoatType;
 import com.teamabnormals.blueprint.common.entity.BlueprintBoat;
-import com.teamabnormals.blueprint.common.entity.BlueprintChestBoat;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.blueprint.core.registry.BlueprintBoatTypes.BlueprintBoatType;
 import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
@@ -65,13 +65,22 @@ public class BoatloadUtil {
 		}
 
 		BlueprintBoatType typeData = null;
-		if (entity instanceof BlueprintBoat boat) {
-			typeData = boat.getBoatType();
-		} else if (entity instanceof BlueprintChestBoat boat) {
-			typeData = boat.getBoatType();
+		if (entity instanceof HasBlueprintBoatType boat) {
+			return BoatloadBoatType.getType(boat.getBoatType().getName()).fireproof();
 		}
 
-		return typeData != null && BoatloadBoatType.getType(typeData.getName()).fireproof();
+		return false;
+	}
+
+	public static boolean isRaft(Entity entity) {
+		if (entity instanceof BoatloadBoat boat) {
+			return boat.getBoatloadBoatType().raft();
+		} else if (entity instanceof HasBlueprintBoatType boat) {
+			return boat.getBoatType().isRaft();
+		} else if (entity instanceof Boat boat) {
+			return boat.getVariant().isRaft();
+		}
+		return false;
 	}
 
 	public static Component getDynamicChestBoatName(ItemLike item, ItemStackWrapper chest) {
@@ -148,37 +157,59 @@ public class BoatloadUtil {
 	}
 
 	public static void renderText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.626D, 63.0F);
+		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, isRaft(boat) ? 0.055D : 0.085D, 0.626D, 63.0F);
 	}
 
 	public static void renderLargeBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.782D, 126.0F);
-	}
-
-	public static void renderText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double sideOffset, float textStart) {
-		if (boat.hasCustomName()) {
-			Font font = Minecraft.getInstance().font;
-			BoatloadUtil.renderText(font, boat.getCustomName(), poseStack, buffer, packedLight, sideOffset, textStart, true);
-			BoatloadUtil.renderText(font, boat.getCustomName(), poseStack, buffer, packedLight, sideOffset, textStart, false);
+		if (!isRaft(boat)) {
+			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight,  0.085D, 0.782D, 126.0F);
+		} else {
+			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight,  0.055D, 1.251D, 91.0F);
 		}
 	}
 
-	public static void renderText(Font font, Component name, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double sideOffset, float textStart, boolean left) {
-		FormattedCharSequence line = font.split(name.copy().withStyle(ChatFormatting.ITALIC), (int) textStart * 2).getFirst();
+	public static void renderText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double heightOffset, double sideOffset, float textStart) {
+		if (boat.hasCustomName() && boat instanceof IDataManager data) {
+			Font font = Minecraft.getInstance().font;
+
+			Component name = boat.getCustomName().copy().withStyle(ChatFormatting.ITALIC);
+			int color = data.getValue(BoatloadTrackedData.TEXT_COLOR).getTextColor();
+			boolean glowing = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
+
+			BoatloadUtil.renderText(name, color, glowing, font, poseStack, buffer, packedLight, heightOffset, sideOffset, textStart, true);
+			BoatloadUtil.renderText(name, color, glowing, font, poseStack, buffer, packedLight, heightOffset, sideOffset, textStart, false);
+		}
+	}
+
+	public static void renderText(Component name, int textColor, boolean glowing, Font font, PoseStack poseStack, MultiBufferSource buffer, int packedLight, double heightOffset, double sideOffset, float textStart, boolean left) {
+		FormattedCharSequence line = font.split(name, (int) textStart * 2).getFirst();
 
 		poseStack.pushPose();
-		poseStack.translate(0.0D, -0.085D, (left ? -1.0D : 1.0D) * sideOffset);
+		poseStack.translate(0.0D, -heightOffset, (left ? -1.0D : 1.0D) * sideOffset);
 		poseStack.mulPose(Axis.YP.rotationDegrees(left ? 0.0F : 180.0F));
 
 		float scale = 0.013F;
 		poseStack.scale(scale, scale, scale);
 
-		int color = FastColor.ARGB32.color(
-				FastColor.as8BitChannel(0.75F),
-				DyeColor.WHITE.getTextColor()
-		);
+		float x = -textStart;
+		float y = -4.0F;
 
-		font.drawInBatch(line, -textStart, -4.0F, color, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+		int color = FastColor.ARGB32.color(FastColor.as8BitChannel(0.75F), textColor);
+		if (glowing) {
+			int outlineColor = getDarkColor(textColor, true);
+			font.drawInBatch8xOutline(line, x, y, color, outlineColor, poseStack.last().pose(), buffer, 15728880);
+		} else {
+			font.drawInBatch(line, x, y, color, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+		}
+
 		poseStack.popPose();
+	}
+
+	private static int getDarkColor(int color, boolean glowing) {
+		if (glowing && color == DyeColor.BLACK.getTextColor()) {
+			return -988212;
+		}
+
+		return FastColor.ARGB32.color(0, (int) (FastColor.ARGB32.red(color) * 0.4D), (int) (FastColor.ARGB32.green(color) * 0.4D), (int) (FastColor.ARGB32.blue(color) * 0.4D));
 	}
 }

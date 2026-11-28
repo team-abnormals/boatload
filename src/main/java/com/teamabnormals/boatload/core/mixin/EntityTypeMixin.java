@@ -24,9 +24,11 @@ public abstract class EntityTypeMixin {
 	@Inject(method = "createDefaultStackConfig", at = @At("RETURN"), cancellable = true)
 	private static <T extends Entity> void createDefaultStackConfig(ServerLevel serverLevel, ItemStack stack, @Nullable Player player, CallbackInfoReturnable<Consumer<T>> cir) {
 		Consumer<T> boatloadConsumer = entity -> {
+			IDataManager data = (IDataManager) entity;
+
 			if (stack.has(BoatloadDataComponents.CHEST)) {
 				ItemStack chestStack = stack.get(BoatloadDataComponents.CHEST).getItem();
-				((IDataManager) entity).setValue(BoatloadTrackedData.CHEST, chestStack);
+				data.setValue(BoatloadTrackedData.CHEST, chestStack);
 				if (entity instanceof MinecartChest minecart && chestStack.getItem() instanceof BlockItem blockItem) {
 					minecart.setDisplayBlockState(blockItem.getBlock().defaultBlockState());
 					minecart.setDisplayOffset(8);
@@ -34,7 +36,14 @@ public abstract class EntityTypeMixin {
 			}
 
 			if (stack.has(BoatloadDataComponents.BANNER)) {
-				((IDataManager) entity).setValue(BoatloadTrackedData.BANNER, stack.get(BoatloadDataComponents.BANNER).getItem());
+				data.setValue(BoatloadTrackedData.BANNER, stack.get(BoatloadDataComponents.BANNER).getItem());
+			}
+
+			if (stack.has(BoatloadDataComponents.TEXT_COLOR)) {
+				data.setValue(BoatloadTrackedData.TEXT_COLOR, stack.get(BoatloadDataComponents.TEXT_COLOR));
+				if (stack.has(BoatloadDataComponents.HAS_GLOWING_TEXT)) {
+					data.setValue(BoatloadTrackedData.HAS_GLOWING_TEXT, stack.get(BoatloadDataComponents.HAS_GLOWING_TEXT));
+				}
 			}
 		};
 

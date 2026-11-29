@@ -39,6 +39,10 @@ public abstract class EntityTypeMixin {
 				data.setValue(BoatloadTrackedData.BANNER, stack.get(BoatloadDataComponents.BANNER).getItem());
 			}
 
+			if (stack.has(BoatloadDataComponents.CUSHION)) {
+				data.setValue(BoatloadTrackedData.CUSHION, stack.get(BoatloadDataComponents.CUSHION).getItem());
+			}
+
 			if (stack.has(BoatloadDataComponents.TEXT_COLOR)) {
 				data.setValue(BoatloadTrackedData.TEXT_COLOR, stack.get(BoatloadDataComponents.TEXT_COLOR));
 				if (stack.has(BoatloadDataComponents.HAS_GLOWING_TEXT)) {

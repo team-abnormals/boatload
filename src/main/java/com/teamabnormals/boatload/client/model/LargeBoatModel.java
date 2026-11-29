@@ -2,6 +2,7 @@ package com.teamabnormals.boatload.client.model;
 
 import com.google.common.collect.ImmutableList;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
+import com.teamabnormals.boatload.core.api.CushionBoat;
 import net.minecraft.client.model.ListModel;
 import net.minecraft.client.model.WaterPatchModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -15,16 +16,18 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
-public class LargeBoatModel extends ListModel<LargeBoat> implements WaterPatchModel {
+public class LargeBoatModel extends ListModel<LargeBoat> implements WaterPatchModel, CushionBoat {
 	private final ModelPart leftPaddle;
 	private final ModelPart rightPaddle;
 	private final ModelPart waterPatch;
+	private final ModelPart cushion;
 	private final ImmutableList<ModelPart> parts;
 
 	public LargeBoatModel(ModelPart root) {
 		this.leftPaddle = root.getChild("left_paddle");
 		this.rightPaddle = root.getChild("right_paddle");
 		this.waterPatch = root.getChild("water_patch");
+		this.cushion = root.getChild("cushion");
 		this.parts = ImmutableList.of(root.getChild("bottom"), root.getChild("back"), root.getChild("front"), root.getChild("right"), root.getChild("left"), this.leftPaddle, this.rightPaddle);
 	}
 
@@ -39,6 +42,7 @@ public class LargeBoatModel extends ListModel<LargeBoat> implements WaterPatchMo
 		root.addOrReplaceChild("left_paddle", CubeListBuilder.create().texOffs(0, 56).addBox(-1.0F, 0.0F, -5.0F, 2.0F, 2.0F, 18.0F).addBox(-1.001F, -3.0F, 8.0F, 1.0F, 6.0F, 7.0F), PartPose.offsetAndRotation(3.0F, -5.0F, 11.5F, 0.0F, 0.0F, 0.19634955F));
 		root.addOrReplaceChild("right_paddle", CubeListBuilder.create().texOffs(0, 76).addBox(-1.0F, 0.0F, -5.0F, 2.0F, 2.0F, 18.0F).addBox(0.001F, -3.0F, 8.0F, 1.0F, 6.0F, 7.0F), PartPose.offsetAndRotation(3.0F, -5.0F, -11.5F, 0.0F, (float) Math.PI, 0.19634955F));
 		root.addOrReplaceChild("water_patch", CubeListBuilder.create().texOffs(0, 0).addBox(-27.0F, -11.5F, -3.0F, 54.0F, 21.0F, 3.0F), PartPose.offsetAndRotation(0.0F, -3.0F, 1.0F, ((float) Math.PI / 2F), 0.0F, 0.0F));
+		root.addOrReplaceChild("cushion", CubeListBuilder.create().texOffs(0, 0).addBox(-27.0F, -11.5F, -3.0F, 54.0F, 21.0F, 3.0F), PartPose.offsetAndRotation(0.0F, 2.0F, 1.0F, ((float) Math.PI / 2F), 0.0F, 0.0F));
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 
@@ -55,6 +59,11 @@ public class LargeBoatModel extends ListModel<LargeBoat> implements WaterPatchMo
 
 	public ModelPart waterPatch() {
 		return this.waterPatch;
+	}
+
+	@Override
+	public ModelPart boatload$cushion() {
+		return this.cushion;
 	}
 
 	private static void animatePaddle(LargeBoat boat, int p_170466_, ModelPart p_170467_, float p_170468_) {

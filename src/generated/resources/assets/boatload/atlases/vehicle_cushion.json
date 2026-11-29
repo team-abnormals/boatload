@@ -1,0 +1,33 @@
+{
+  "sources": [
+    {
+      "type": "blueprint:paletted_permutations",
+      "palette_key": "minecraft:entity/cushion/white_cushion",
+      "permutations": {
+        "black": "minecraft:entity/cushion/black_cushion",
+        "blue": "minecraft:entity/cushion/blue_cushion",
+        "brown": "minecraft:entity/cushion/brown_cushion",
+        "cyan": "minecraft:entity/cushion/cyan_cushion",
+        "gray": "minecraft:entity/cushion/gray_cushion",
+        "green": "minecraft:entity/cushion/green_cushion",
+        "light_blue": "minecraft:entity/cushion/light_blue_cushion",
+        "light_gray": "minecraft:entity/cushion/light_gray_cushion",
+        "lime": "minecraft:entity/cushion/lime_cushion",
+        "magenta": "minecraft:entity/cushion/magenta_cushion",
+        "orange": "minecraft:entity/cushion/orange_cushion",
+        "pink": "minecraft:entity/cushion/pink_cushion",
+        "purple": "minecraft:entity/cushion/purple_cushion",
+        "red": "minecraft:entity/cushion/red_cushion",
+        "white": "minecraft:entity/cushion/white_cushion",
+        "yellow": "minecraft:entity/cushion/yellow_cushion"
+      },
+      "sources": [
+        {
+          "type": "minecraft:directory",
+          "prefix": "entity/vehicle_cushion/",
+          "source": "entity/vehicle_cushion"
+        }
+      ]
+    }
+  ]
+}

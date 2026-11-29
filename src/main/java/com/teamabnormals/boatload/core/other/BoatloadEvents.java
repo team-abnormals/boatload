@@ -7,6 +7,7 @@ import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +37,18 @@ public class BoatloadEvents {
 		if (event.getTarget() instanceof VehicleEntity vehicle) {
 			IDataManager data = (IDataManager) vehicle;
 
-			if (stack.getItem() instanceof DyeItem dyeItem) {
+			if (stack.is(ItemTags.WOOL_CARPETS)) {
+				ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
+				if (cushion.isEmpty()) {
+					level.playSound(null, vehicle, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
+					ItemStack copyStack = stack.copy();
+					copyStack.setCount(1);
+					stack.consume(1, player);
+					data.setValue(BoatloadTrackedData.CUSHION, copyStack);
+					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+					event.setCanceled(true);
+				}
+			} else if (stack.getItem() instanceof DyeItem dyeItem) {
 				DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
 				if (dyeItem.getDyeColor() != textColor) {
 					level.playSound(null, vehicle, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -60,7 +72,7 @@ public class BoatloadEvents {
 					ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
 
 					if (stack.getItem() instanceof BannerItem && banner.isEmpty()) {
-						level.playSound(null, boat, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.4F, 0.8F);
+						level.playSound(null, boat, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
 						ItemStack copyStack = stack.copy();
 						copyStack.setCount(1);
 						stack.consume(1, player);
@@ -92,6 +104,8 @@ public class BoatloadEvents {
 		if (BoatloadConfig.CLIENT.showBannerInTooltip.get()) {
 			event.getItemStack().addToTooltip(BoatloadDataComponents.BANNER, event.getContext(), consumer, event.getFlags());
 		}
+
+		event.getItemStack().addToTooltip(BoatloadDataComponents.CUSHION, event.getContext(), consumer, event.getFlags());
 	}
 
 	@SubscribeEvent

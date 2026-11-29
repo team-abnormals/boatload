@@ -75,6 +75,7 @@ public class FurnaceBoatRenderer extends EntityRenderer<FurnaceBoat> {
 		boatModel.setupAnim(boat, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
 		VertexConsumer ivertexbuilder = buffer.getBuffer(boatModel.renderType(boatLocation));
 		boatModel.renderToBuffer(poseStack, ivertexbuilder, packedLight, OverlayTexture.NO_OVERLAY);
+		BoatloadUtil.renderCushion(boat, entityYaw, partialTicks, poseStack, buffer, packedLight, boatModel);
 		if (!boat.isUnderWater()) {
 			VertexConsumer vertexconsumer1 = buffer.getBuffer(RenderType.waterMask());
 			if (boatModel instanceof WaterPatchModel waterpatchmodel) {

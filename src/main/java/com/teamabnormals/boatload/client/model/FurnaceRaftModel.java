@@ -1,6 +1,6 @@
 package com.teamabnormals.boatload.client.model;
 
-import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableList.Builder;
 import net.minecraft.client.model.RaftModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -18,17 +18,18 @@ public class FurnaceRaftModel extends RaftModel {
 		super(modelPart);
 	}
 
-	protected ImmutableList.Builder<ModelPart> createPartsBuilder(ModelPart modelPart) {
-		ImmutableList.Builder<ModelPart> builder = super.createPartsBuilder(modelPart);
-		builder.add(modelPart.getChild("furnace"));
+	@Override
+	protected Builder<ModelPart> createPartsBuilder(ModelPart root) {
+		Builder<ModelPart> builder = super.createPartsBuilder(root);
+		builder.add(root.getChild("furnace"));
 		return builder;
 	}
 
 	public static LayerDefinition createBodyModel() {
-		MeshDefinition meshdefinition = new MeshDefinition();
-		PartDefinition partdefinition = meshdefinition.getRoot();
-		RaftModel.createChildren(partdefinition);
-		partdefinition.addOrReplaceChild("furnace", CubeListBuilder.create().texOffs(0, 59).addBox(0.0F, 0.0F, 0.0F, 12.0F, 12.0F, 12.0F), PartPose.offsetAndRotation(-2.0F, -14.0F, -6.0F, 0.0F, (-(float) Math.PI / 2F), 0.0F));
-		return LayerDefinition.create(meshdefinition, 128, 128);
+		MeshDefinition mesh = new MeshDefinition();
+		PartDefinition root = mesh.getRoot();
+		RaftModel.createChildren(root);
+		root.addOrReplaceChild("furnace", CubeListBuilder.create().texOffs(0, 59).addBox(0.0F, 0.0F, 0.0F, 12.0F, 12.0F, 12.0F), PartPose.offsetAndRotation(-2.0F, -14.0F, -6.0F, 0.0F, (-(float) Math.PI / 2F), 0.0F));
+		return LayerDefinition.create(mesh, 128, 128);
 	}
 }

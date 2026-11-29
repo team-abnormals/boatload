@@ -2,10 +2,13 @@ package com.teamabnormals.boatload.core.other;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.teamabnormals.blueprint.client.renderer.HasBlueprintBoatType;
 import com.teamabnormals.blueprint.common.entity.BlueprintBoat;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
+import com.teamabnormals.boatload.client.model.FurnaceBoatModel;
+import com.teamabnormals.boatload.client.model.LargeBoatModel;
 import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
@@ -13,17 +16,23 @@ import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import com.teamabnormals.boatload.core.api.CushionBoat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.model.ChestBoatModel;
+import net.minecraft.client.model.ListModel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -36,6 +45,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
@@ -46,6 +56,7 @@ import java.util.stream.Collectors;
 public class BoatloadUtil {
 	public static final String WITH_KEY = "tooltip.boatload.with";
 	public static final Component ENDER_CHEST_TITLE = Component.translatable("container.enderchest");
+	private static final ResourceLocation CUSHION_TEXTURE = Boatload.location("textures/entity/boat/cushion.png");
 
 	public static List<Item> getItems() {
 		List<Item> items = Lists.newArrayList();
@@ -91,6 +102,10 @@ public class BoatloadUtil {
 
 	public static void renderChest(Boat boat, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 		ItemStack stack = ((IDataManager) boat).getValue(BoatloadTrackedData.CHEST);
+		if (stack.isEmpty()) {
+			stack = new ItemStack(Items.CHEST);
+		}
+
 		if (stack.getItem() instanceof BlockItem block) {
 			BlockState state = block.getBlock().defaultBlockState();
 			if (state.getRenderShape() != RenderShape.INVISIBLE && BoatloadConfig.COMMON.variantChestVehicles.get()) {
@@ -152,6 +167,19 @@ public class BoatloadUtil {
 			poseStack.popPose();
 		}
 		poseStack.popPose();
+	}
+
+	public static void renderCushion(Boat boat, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ListModel<?> boatModel) {
+		ItemStack cushion = ((IDataManager) boat).getValue(BoatloadTrackedData.CUSHION);
+		if (boatModel instanceof CushionBoat cushionBoat && cushion != null && !cushion.isEmpty() && cushion.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof WoolCarpetBlock carpetBlock) {
+			DyeColor color = carpetBlock.getColor();
+			Material material = boatModel instanceof LargeBoatModel ? BoatloadMaterials.getLargeBoatCushionMaterial(color)
+					: (boatModel instanceof ChestBoatModel || boatModel instanceof FurnaceBoatModel) ? BoatloadMaterials.getChestBoatCushionMaterial(color)
+					: BoatloadMaterials.getBoatCushionMaterial(color);
+			VertexConsumer consumer = material.buffer(buffer, RenderType::entityCutout);
+			boatModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+			cushionBoat.boatload$cushion().render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+		}
 	}
 
 	public static void renderMinecartText(AbstractMinecart minecart, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {

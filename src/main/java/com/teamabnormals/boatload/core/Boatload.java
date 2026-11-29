@@ -4,6 +4,7 @@ import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.blueprint.core.util.registry.RegistryHelper;
 import com.teamabnormals.boatload.core.data.client.BoatloadItemModelProvider;
 import com.teamabnormals.boatload.core.data.client.BoatloadLanguageProvider;
+import com.teamabnormals.boatload.core.data.client.BoatloadSpriteSourceProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadBlockTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadItemTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadRecipeProvider;
@@ -76,6 +77,7 @@ public class Boatload {
 		boolean client = event.includeClient();
 		generator.addProvider(client, new BoatloadItemModelProvider(output, helper));
 		generator.addProvider(client, new BoatloadLanguageProvider(output));
+		generator.addProvider(client, new BoatloadSpriteSourceProvider(output, provider, helper));
 	}
 
 	public static ResourceLocation location(String path) {

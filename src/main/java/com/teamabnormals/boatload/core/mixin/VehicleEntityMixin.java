@@ -36,7 +36,7 @@ public abstract class VehicleEntityMixin extends Entity {
 		ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
 		if (!banner.isEmpty()) {
 			if (BoatloadConfig.COMMON.bannerDropsWhenBroken.get()) {
-				this.spawnAtLocation(stack);
+				this.spawnAtLocation(banner.copy());
 			} else {
 				stack.set(BoatloadDataComponents.BANNER.get(), new ItemStackWrapper(banner));
 			}
@@ -45,6 +45,11 @@ public abstract class VehicleEntityMixin extends Entity {
 		ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
 		if (!chest.isEmpty()) {
 			stack.set(BoatloadDataComponents.CHEST.get(), new ItemStackWrapper(chest));
+		}
+
+		ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
+		if (!cushion.isEmpty()) {
+			stack.set(BoatloadDataComponents.CUSHION.get(), new ItemStackWrapper(cushion));
 		}
 	}
 }

@@ -16,8 +16,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
+import net.neoforged.neoforge.client.event.RegisterMaterialAtlasesEvent;
 
-@EventBusSubscriber(modid = Boatload.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Boatload.MOD_ID, value = Dist.CLIENT)
 public class BoatloadModelLayers {
 
 	public static ModelLayerLocation createBoatModelName(BoatloadBoatType boatType) {
@@ -40,7 +41,7 @@ public class BoatloadModelLayers {
 	public static void registerLayerDefinitions(RegisterLayerDefinitions event) {
 		for (BoatloadBoatType boatType : BoatloadBoatType.values()) {
 			event.registerLayerDefinition(createBoatModelName(boatType), BoatModel::createBodyModel);
-			event.registerLayerDefinition(createFurnaceBoatModelName(boatType), boatType.raft() ? FurnaceRaftModel::createBodyModel : FurnaceBoatModel::createFurnaceBoatBodyModel);
+			event.registerLayerDefinition(createFurnaceBoatModelName(boatType), boatType.raft() ? FurnaceRaftModel::createBodyModel : FurnaceBoatModel::createBodyModel);
 			event.registerLayerDefinition(createLargeBoatModelName(boatType), boatType.raft() ? WideRaftModel::createBodyModel : LargeBoatModel::createBodyModel);
 		}
 	}
@@ -49,5 +50,10 @@ public class BoatloadModelLayers {
 	public static void registerRenderers(RegisterRenderers event) {
 		event.registerEntityRenderer(BoatloadEntityTypes.FURNACE_BOAT.get(), FurnaceBoatRenderer::new);
 		event.registerEntityRenderer(BoatloadEntityTypes.LARGE_BOAT.get(), LargeBoatRenderer::new);
+	}
+
+	@SubscribeEvent
+	private static void registerAtlases(RegisterMaterialAtlasesEvent event) {
+		event.register(BoatloadMaterials.VEHICLE_CUSHION_SHEET, Boatload.location("vehicle_cushion"));
 	}
 }

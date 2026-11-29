@@ -21,6 +21,7 @@ public class BoatloadDataComponents {
 
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStackWrapper>> BANNER = register("banner", builder -> builder.persistent(ItemStackWrapper.CODEC).networkSynchronized(ItemStackWrapper.STREAM_CODEC));
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStackWrapper>> CHEST = register("chest", builder -> builder.persistent(ItemStackWrapper.CODEC).networkSynchronized(ItemStackWrapper.STREAM_CODEC));
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStackWrapper>> CUSHION = register("cushion", builder -> builder.persistent(ItemStackWrapper.CODEC).networkSynchronized(ItemStackWrapper.STREAM_CODEC));
 
 	private static <T> DeferredHolder<DataComponentType<?>, DataComponentType<T>> register(String name, UnaryOperator<Builder<T>> builder) {
 		return DATA_COMPONENTS.register(name, () -> builder.apply(DataComponentType.builder()).build());

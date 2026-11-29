@@ -3,7 +3,10 @@ package com.teamabnormals.boatload.client.renderer.item;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Transformation;
 import com.teamabnormals.blueprint.client.model.DynamicItemModel;
+import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
+import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.client.Minecraft;
@@ -23,10 +26,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -43,12 +44,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@EventBusSubscriber(modid = Boatload.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = Boatload.MOD_ID, value = Dist.CLIENT)
 public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 	private static final Map<ResourceLocation, BakedModel> OVERLAY_CACHE = new HashMap<>();
-	public static final ChestVehicleItemRenderer MINECART = new ChestVehicleItemRenderer("chest_minecart");
-	public static final ChestVehicleItemRenderer BOAT = new ChestVehicleItemRenderer("chest_boat");
-	public static final ChestVehicleItemRenderer RAFT = new ChestVehicleItemRenderer("chest_raft");
+	public static final ChestVehicleItemRenderer CHEST_MINECART = new ChestVehicleItemRenderer("chest_minecart");
+	public static final ChestVehicleItemRenderer CHEST_BOAT = new ChestVehicleItemRenderer("chest_boat");
+	public static final ChestVehicleItemRenderer CHEST_RAFT = new ChestVehicleItemRenderer("chest_raft");
 	private final String text;
 
 	public ChestVehicleItemRenderer(String text) {
@@ -70,23 +71,51 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 		itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, model.getOriginal());
 
 		ItemStackWrapper chest = stack.get(BoatloadDataComponents.CHEST);
-		if (chest != null) {
-			ResourceLocation chestLocation = chest.getItem().getItemHolder().getKey().location().withPrefix("item/" + this.text + "/");
-			TextureAtlasSprite sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
-			ResourceLocation name = sprite.contents().name();
+		if (stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS)) {
+			if (chest != null && !chest.getItem().isEmpty()) {
+				ResourceLocation chestLocation = chest.getItem().getItemHolder().getKey().location().withPrefix("item/" + this.text + "/");
+				TextureAtlasSprite sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
+				ResourceLocation name = sprite.contents().name();
 
-			if (name.equals(MissingTextureAtlasSprite.getLocation()) && chestLocation.getPath().contains("trapped_")) {
-				String path = chestLocation.getPath().replace("trapped_", "");
-				chestLocation = chestLocation.withPath(path);
-				sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
-				name = sprite.contents().name();
+				if (name.equals(MissingTextureAtlasSprite.getLocation()) && chestLocation.getPath().contains("trapped_")) {
+					String path = chestLocation.getPath().replace("trapped_", "");
+					chestLocation = chestLocation.withPath(path);
+					sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
+					name = sprite.contents().name();
+				}
+
+				if (!name.equals(MissingTextureAtlasSprite.getLocation())) {
+					poseStack.pushPose();
+					poseStack.scale(-1.0F, 1.0F, -1.0F);
+					itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, createOverlayModel(sprite));
+					poseStack.popPose();
+				}
 			}
 
-			if (!name.equals(MissingTextureAtlasSprite.getLocation())) {
-				poseStack.pushPose();
-				poseStack.scale(-1.0F, 1.0F, -1.0F);
-				itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, createChestModel(sprite));
-				poseStack.popPose();
+			poseStack.popPose();
+			return;
+		}
+
+		ItemStackWrapper cushion = stack.get(BoatloadDataComponents.CUSHION);
+		if (cushion != null && !cushion.getItem().isEmpty()) {
+			if (cushion.getItem().getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof WoolCarpetBlock carpetBlock) {
+				boolean minecart = stack.is(Items.MINECART);
+				boolean large = stack.is(BlueprintItemTags.LARGE_BOATS);
+				String type = minecart ? "minecart_" : large ? "large_boat_" : "boat_";
+
+				if (stack.getItemHolder().getKey().location().getPath().contains("raft")) {
+					type = type.replace("boat", "raft").replace("large", "wide");
+				}
+
+				ResourceLocation chestLocation = Boatload.location("item/vehicle_cushion/" + type + carpetBlock.getColor().getName());
+				TextureAtlasSprite sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
+				ResourceLocation name = sprite.contents().name();
+				if (!name.equals(MissingTextureAtlasSprite.getLocation())) {
+					poseStack.pushPose();
+					poseStack.scale(-1.0F, 1.0F, -1.0F);
+					itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, createOverlayModel(sprite));
+					poseStack.popPose();
+				}
 			}
 		}
 
@@ -102,18 +131,38 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 
 	@SubscribeEvent
 	public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-		event.registerItem(new ClientExtension(MINECART), Items.CHEST_MINECART);
-		event.registerItem(new ClientExtension(RAFT), Items.BAMBOO_CHEST_RAFT);
+		event.registerItem(new ClientExtension(CHEST_MINECART), Items.MINECART);
+		event.registerItem(new ClientExtension(CHEST_RAFT), Items.BAMBOO_RAFT);
+		for (Holder<Item> item : boats()) {
+			event.registerItem(new ClientExtension(CHEST_BOAT), item);
+		}
+
+		event.registerItem(new ClientExtension(CHEST_MINECART), Items.CHEST_MINECART);
+		event.registerItem(new ClientExtension(CHEST_RAFT), Items.BAMBOO_CHEST_RAFT);
 		for (Holder<Item> item : chestBoats()) {
-			event.registerItem(new ClientExtension(BOAT), item);
+			event.registerItem(new ClientExtension(CHEST_BOAT), item);
+		}
+
+		for (Holder<Item> item : largeBoats()) {
+			event.registerItem(new ClientExtension(CHEST_BOAT), item);
 		}
 	}
 
 	@SubscribeEvent
 	public static void onModelBake(ModelEvent.ModifyBakingResult event) {
+		wrapModel(event, Items.MINECART);
+		wrapModel(event, Items.BAMBOO_RAFT);
+		for (Holder<Item> item : boats()) {
+			wrapModel(event, item.value());
+		}
+
 		wrapModel(event, Items.CHEST_MINECART);
 		wrapModel(event, Items.BAMBOO_CHEST_RAFT);
 		for (Holder<Item> item : chestBoats()) {
+			wrapModel(event, item.value());
+		}
+
+		for (Holder<Item> item : largeBoats()) {
 			wrapModel(event, item.value());
 		}
 	}
@@ -122,7 +171,18 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 		return BuiltInRegistries.ITEM.holders().filter(holder -> holder.key().location().getPath().contains("chest_boat")).toList();
 	}
 
-	private static BakedModel createChestModel(TextureAtlasSprite sprite) {
+	private static List<Reference<Item>> boats() {
+		return BuiltInRegistries.ITEM.holders().filter(holder -> {
+			String path = holder.key().location().getPath();
+			return path.contains("_boat") && !path.contains("chest_") && !path.contains("furnace_") && !path.contains("large_");
+		}).toList();
+	}
+
+	private static List<Reference<Item>> largeBoats() {
+		return BuiltInRegistries.ITEM.holders().filter(holder -> holder.value() instanceof LargeBoatItem).toList();
+	}
+
+	private static BakedModel createOverlayModel(TextureAtlasSprite sprite) {
 		return OVERLAY_CACHE.computeIfAbsent(sprite.contents().name(), location -> bakeGeneratedModel(sprite));
 	}
 

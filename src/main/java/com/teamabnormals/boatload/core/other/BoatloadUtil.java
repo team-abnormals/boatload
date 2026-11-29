@@ -223,7 +223,7 @@ public class BoatloadUtil {
 
 		poseStack.scale(scale, scale, scale);
 
-		float x = centered ? -font.width(line) / 2.0F : -textStart;
+		float x = centered ? (-font.width(line) / 2.0F) : left ? -textStart : textStart - font.width(line);
 		float y = -4.0F;
 
 		int color = FastColor.ARGB32.color(FastColor.as8BitChannel(0.75F), textColor);

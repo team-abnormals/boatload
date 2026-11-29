@@ -7,7 +7,6 @@ import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +22,7 @@ import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 @EventBusSubscriber(modid = Boatload.MOD_ID)
@@ -37,7 +37,8 @@ public class BoatloadEvents {
 		if (event.getTarget() instanceof VehicleEntity vehicle) {
 			IDataManager data = (IDataManager) vehicle;
 
-			if (stack.is(ItemTags.WOOL_CARPETS)) {
+			Optional<DyeColor> color = BoatloadUtil.getCushionColor(stack);
+			if (color.isPresent()) {
 				ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
 				if (cushion.isEmpty()) {
 					level.playSound(null, vehicle, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);

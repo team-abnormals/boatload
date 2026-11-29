@@ -14,18 +14,8 @@ public class BoatloadMaterials {
 
 	public static Map<ResourceLocation, Material> VEHICLE_CUSHION_MATERIALS = new HashMap<>();
 
-	public static Material getBoatCushionMaterial(DyeColor color) {
-		ResourceLocation location = Boatload.location("boat_" + color.getName());
-		return VEHICLE_CUSHION_MATERIALS.computeIfAbsent(location, key -> createBoatCushionMaterial(location));
-	}
-
-	public static Material getChestBoatCushionMaterial(DyeColor color) {
-		ResourceLocation location = Boatload.location("chest_boat_" + color.getName());
-		return VEHICLE_CUSHION_MATERIALS.computeIfAbsent(location, key -> createBoatCushionMaterial(location));
-	}
-
-	public static Material getLargeBoatCushionMaterial(DyeColor color) {
-		ResourceLocation location = Boatload.location("large_boat_" + color.getName());
+	public static Material getCushionMaterial(String type, DyeColor color) {
+		ResourceLocation location = Boatload.location(type + "_" + color.getName());
 		return VEHICLE_CUSHION_MATERIALS.computeIfAbsent(location, key -> createBoatCushionMaterial(location));
 	}
 

@@ -7,6 +7,7 @@ import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
+import com.teamabnormals.boatload.core.other.BoatloadUtil;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,6 @@ import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
-import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,10 +39,7 @@ import net.neoforged.neoforge.client.model.SimpleModelState;
 import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 import org.joml.Vector3f;
 
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @EventBusSubscriber(modid = Boatload.MOD_ID, value = Dist.CLIENT)
 public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
@@ -96,18 +93,19 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 			return;
 		}
 
+
 		ItemStackWrapper cushion = stack.get(BoatloadDataComponents.CUSHION);
 		if (cushion != null && !cushion.getItem().isEmpty()) {
-			if (cushion.getItem().getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof WoolCarpetBlock carpetBlock) {
+			Optional<DyeColor> color = BoatloadUtil.getCushionColor(cushion.getItem());
+			if (color.isPresent()) {
 				boolean minecart = stack.is(Items.MINECART);
 				boolean large = stack.is(BlueprintItemTags.LARGE_BOATS);
 				String type = minecart ? "minecart_" : large ? "large_boat_" : "boat_";
-
 				if (stack.getItemHolder().getKey().location().getPath().contains("raft")) {
 					type = type.replace("boat", "raft").replace("large", "wide");
 				}
 
-				ResourceLocation chestLocation = Boatload.location("item/vehicle_cushion/" + type + carpetBlock.getColor().getName());
+				ResourceLocation chestLocation = Boatload.location("item/vehicle_cushion/" + type + color.get().getName());
 				TextureAtlasSprite sprite = modelManager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(chestLocation);
 				ResourceLocation name = sprite.contents().name();
 				if (!name.equals(MissingTextureAtlasSprite.getLocation())) {

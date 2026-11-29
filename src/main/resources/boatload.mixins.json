@@ -20,6 +20,7 @@
     "client.BoatRendererMixin",
     "client.ChestBoatModelMixin",
     "client.EntityRendererMixin",
+    "client.MinecartModelMixin",
     "client.MinecartRendererMixin"
   ],
   "injectors": {

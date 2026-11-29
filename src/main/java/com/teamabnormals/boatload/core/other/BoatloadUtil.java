@@ -16,12 +16,13 @@ import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
-import com.teamabnormals.boatload.core.api.CushionBoat;
+import com.teamabnormals.boatload.core.api.CushionVehicle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.ChestBoatModel;
-import net.minecraft.client.model.ListModel;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class BoatloadUtil {
@@ -90,6 +92,23 @@ public class BoatloadUtil {
 			return boat.getVariant().isRaft();
 		}
 		return false;
+	}
+
+	public static Optional<DyeColor> getCushionColor(Entity vehicle) {
+		if (vehicle instanceof IDataManager data) {
+			ItemStack stack = data.getValue(BoatloadTrackedData.CUSHION);
+			if (stack != null && !stack.isEmpty()) {
+				return getCushionColor(stack);
+			}
+		}
+		return Optional.empty();
+	}
+
+	public static Optional<DyeColor> getCushionColor(ItemStack stack) {
+		if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof WoolCarpetBlock carpetBlock) {
+			return Optional.of(carpetBlock.getColor());
+		}
+		return Optional.empty();
 	}
 
 	public static Component getDynamicChestBoatName(ItemLike item, ItemStackWrapper chest) {
@@ -169,16 +188,20 @@ public class BoatloadUtil {
 		poseStack.popPose();
 	}
 
-	public static void renderCushion(Boat boat, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ListModel<?> boatModel) {
-		ItemStack cushion = ((IDataManager) boat).getValue(BoatloadTrackedData.CUSHION);
-		if (boatModel instanceof CushionBoat cushionBoat && cushion != null && !cushion.isEmpty() && cushion.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof WoolCarpetBlock carpetBlock) {
-			DyeColor color = carpetBlock.getColor();
-			Material material = boatModel instanceof LargeBoatModel ? BoatloadMaterials.getLargeBoatCushionMaterial(color)
-					: (boatModel instanceof ChestBoatModel || boatModel instanceof FurnaceBoatModel) ? BoatloadMaterials.getChestBoatCushionMaterial(color)
-					: BoatloadMaterials.getBoatCushionMaterial(color);
-			VertexConsumer consumer = material.buffer(buffer, RenderType::entityCutout);
-			boatModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
-			cushionBoat.boatload$cushion().render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+	public static void renderCushion(VehicleEntity vehicle, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, EntityModel<?> boatModel) {
+		if (boatModel instanceof CushionVehicle cushionVehicle) {
+			getCushionColor(vehicle).ifPresent(color -> {
+				Material material = boatModel instanceof MinecartModel ? BoatloadMaterials.getCushionMaterial("minecart", color)
+						: boatModel instanceof LargeBoatModel ? BoatloadMaterials.getCushionMaterial("large_boat", color)
+						: (boatModel instanceof ChestBoatModel || boatModel instanceof FurnaceBoatModel) ? BoatloadMaterials.getCushionMaterial("chest_boat", color)
+						: BoatloadMaterials.getCushionMaterial("boat", color);
+
+				VertexConsumer consumer = material.buffer(buffer, RenderType::entityCutout);
+				boatModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+				cushionVehicle.boatload$setVisible(true);
+				cushionVehicle.boatload$cushion().render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+				cushionVehicle.boatload$setVisible(false);
+			});
 		}
 	}
 

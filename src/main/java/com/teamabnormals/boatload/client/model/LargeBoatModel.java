@@ -2,7 +2,7 @@ package com.teamabnormals.boatload.client.model;
 
 import com.google.common.collect.ImmutableList;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
-import com.teamabnormals.boatload.core.api.CushionBoat;
+import com.teamabnormals.boatload.core.api.CushionVehicle;
 import net.minecraft.client.model.ListModel;
 import net.minecraft.client.model.WaterPatchModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -16,7 +16,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
-public class LargeBoatModel extends ListModel<LargeBoat> implements WaterPatchModel, CushionBoat {
+public class LargeBoatModel extends ListModel<LargeBoat> implements WaterPatchModel, CushionVehicle {
 	private final ModelPart leftPaddle;
 	private final ModelPart rightPaddle;
 	private final ModelPart waterPatch;
@@ -64,6 +64,11 @@ public class LargeBoatModel extends ListModel<LargeBoat> implements WaterPatchMo
 	@Override
 	public ModelPart boatload$cushion() {
 		return this.cushion;
+	}
+
+	@Override
+	public void boatload$setVisible(boolean visible) {
+		this.cushion.visible = visible;
 	}
 
 	private static void animatePaddle(LargeBoat boat, int p_170466_, ModelPart p_170467_, float p_170468_) {

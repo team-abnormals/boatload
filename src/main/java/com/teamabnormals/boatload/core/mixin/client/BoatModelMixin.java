@@ -1,6 +1,6 @@
 package com.teamabnormals.boatload.core.mixin.client;
 
-import com.teamabnormals.boatload.core.api.CushionBoat;
+import com.teamabnormals.boatload.core.api.CushionVehicle;
 import net.minecraft.client.model.BoatModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BoatModel.class)
-public abstract class BoatModelMixin implements CushionBoat {
+public abstract class BoatModelMixin implements CushionVehicle {
 
 	@Unique
 	private ModelPart boatload$cushion;
@@ -22,12 +22,18 @@ public abstract class BoatModelMixin implements CushionBoat {
 	private void init(ModelPart root, CallbackInfo ci) {
 		if (root.hasChild("cushion")) {
 			this.boatload$cushion = root.getChild("cushion");
+			this.boatload$cushion.visible = false;
 		}
 	}
 
 	@Override
 	public ModelPart boatload$cushion() {
 		return this.boatload$cushion;
+	}
+
+	@Override
+	public void boatload$setVisible(boolean visible) {
+		this.boatload$cushion.visible = visible;
 	}
 
 	@Inject(method = "createChildren", at = @At("TAIL"))

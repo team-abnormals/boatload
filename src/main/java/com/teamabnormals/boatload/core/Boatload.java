@@ -5,6 +5,7 @@ import com.teamabnormals.boatload.core.data.client.BoatloadItemModelProvider;
 import com.teamabnormals.boatload.core.data.client.BoatloadLanguageProvider;
 import com.teamabnormals.boatload.core.data.client.BoatloadSpriteSourceProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadBlockTagsProvider;
+import com.teamabnormals.boatload.core.data.server.BoatloadDataMapProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadItemTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadRecipeProvider;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
@@ -72,6 +73,7 @@ public class Boatload {
 		generator.addProvider(server, blockTags);
 		generator.addProvider(server, new BoatloadItemTagsProvider(output, provider, blockTags.contentsGetter(), helper));
 		generator.addProvider(server, new BoatloadRecipeProvider(output, provider));
+		generator.addProvider(server, new BoatloadDataMapProvider(output, provider));
 
 		boolean client = event.includeClient();
 		generator.addProvider(client, new BoatloadItemModelProvider(output, helper));

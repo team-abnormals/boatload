@@ -1,8 +1,8 @@
 package com.teamabnormals.boatload.integration.jei;
 
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
-import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;

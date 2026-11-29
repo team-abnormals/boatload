@@ -1,4 +1,4 @@
-package com.teamabnormals.boatload.core.other;
+package com.teamabnormals.boatload.core.api;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.ChatFormatting;

@@ -2,8 +2,8 @@ package com.teamabnormals.boatload.common;
 
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
-import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import com.teamabnormals.boatload.core.registry.BoatloadRecipeSerializers;
 import net.minecraft.core.HolderLookup;

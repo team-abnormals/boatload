@@ -3,7 +3,6 @@ package com.teamabnormals.boatload.core.other;
 import com.teamabnormals.boatload.core.Boatload;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.DyeColor;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -14,8 +13,8 @@ public class BoatloadMaterials {
 
 	public static Map<ResourceLocation, Material> VEHICLE_CUSHION_MATERIALS = new HashMap<>();
 
-	public static Material getCushionMaterial(String type, DyeColor color) {
-		ResourceLocation location = Boatload.location(type + "_" + color.getName());
+	public static Material getCushionMaterial(String type, String name) {
+		ResourceLocation location = Boatload.location(type + "_" + name);
 		return VEHICLE_CUSHION_MATERIALS.computeIfAbsent(location, key -> createBoatCushionMaterial(location));
 	}
 

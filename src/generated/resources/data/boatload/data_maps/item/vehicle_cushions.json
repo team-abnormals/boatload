@@ -1,0 +1,52 @@
+{
+  "values": {
+    "minecraft:black_carpet": {
+      "name": "black"
+    },
+    "minecraft:blue_carpet": {
+      "name": "blue"
+    },
+    "minecraft:brown_carpet": {
+      "name": "brown"
+    },
+    "minecraft:cyan_carpet": {
+      "name": "cyan"
+    },
+    "minecraft:gray_carpet": {
+      "name": "gray"
+    },
+    "minecraft:green_carpet": {
+      "name": "green"
+    },
+    "minecraft:light_blue_carpet": {
+      "name": "light_blue"
+    },
+    "minecraft:light_gray_carpet": {
+      "name": "light_gray"
+    },
+    "minecraft:lime_carpet": {
+      "name": "lime"
+    },
+    "minecraft:magenta_carpet": {
+      "name": "magenta"
+    },
+    "minecraft:orange_carpet": {
+      "name": "orange"
+    },
+    "minecraft:pink_carpet": {
+      "name": "pink"
+    },
+    "minecraft:purple_carpet": {
+      "name": "purple"
+    },
+    "minecraft:red_carpet": {
+      "name": "red"
+    },
+    "minecraft:white_carpet": {
+      "name": "white"
+    },
+    "minecraft:yellow_carpet": {
+      "name": "yellow"
+    }
+  }
+}

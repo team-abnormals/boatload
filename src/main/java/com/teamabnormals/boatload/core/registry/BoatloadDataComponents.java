@@ -2,7 +2,7 @@ package com.teamabnormals.boatload.core.registry;
 
 import com.mojang.serialization.Codec;
 import com.teamabnormals.boatload.core.Boatload;
-import com.teamabnormals.boatload.core.other.ItemStackWrapper;
+import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponentType.Builder;
 import net.minecraft.core.registries.Registries;

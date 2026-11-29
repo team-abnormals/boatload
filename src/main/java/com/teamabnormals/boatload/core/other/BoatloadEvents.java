@@ -3,6 +3,7 @@ package com.teamabnormals.boatload.core.other;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.other.BoatloadDataMaps.VehicleCushion;
 import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
@@ -74,8 +75,8 @@ public class BoatloadEvents {
 
 			if (BoatloadConfig.COMMON.vehicleCushions.get()) {
 				ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
-				Optional<DyeColor> color = BoatloadCushionUtil.getCushionColor(stack);
-				if (cushion.isEmpty() && color.isPresent()) {
+				Optional<VehicleCushion> vehicleCushion = BoatloadCushionUtil.getVehicleCushion(stack);
+				if (cushion.isEmpty() && vehicleCushion.isPresent()) {
 					level.playSound(null, vehicle, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
 					ItemStack copyStack = stack.copy();
 					copyStack.setCount(1);

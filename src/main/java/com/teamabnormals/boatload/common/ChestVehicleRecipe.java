@@ -1,24 +1,21 @@
 package com.teamabnormals.boatload.common;
 
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import com.teamabnormals.boatload.core.registry.BoatloadRecipeSerializers;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 public class ChestVehicleRecipe extends CustomRecipe {
-	private final Map<Item, ItemStack> cachedResults = new HashMap<>();
 
 	public ChestVehicleRecipe(CraftingBookCategory category) {
 		super(category);
@@ -33,21 +30,8 @@ public class ChestVehicleRecipe extends CustomRecipe {
 		if (chestSlot == -1)
 			return false;
 
-		List<ItemStack> items = new ArrayList<>(input.items());
-		items.set(chestSlot, new ItemStack(Items.CHEST));
-
-		CraftingInput modifiedInput = CraftingInput.of(input.width(), input.height(), items);
-		return level.getRecipeManager().getRecipes().stream()
-				.map(RecipeHolder::value)
-				.filter(recipe -> recipe instanceof CraftingRecipe craftingRecipe && !recipe.isSpecial() && craftingRecipe.matches(modifiedInput, level))
-				.map(recipe -> ((CraftingRecipe) recipe).assemble(modifiedInput, level.registryAccess()))
-				.filter(result -> result.is(BoatloadItemTags.VEHICLES_WITH_CHESTS))
-				.findFirst()
-				.map(result -> {
-					cachedResults.put(input.getItem(1 - chestSlot).getItem(), result.copy());
-					return true;
-				})
-				.orElse(false);
+		ItemStack vehicle = input.getItem(1 - chestSlot);
+		return BoatloadBoatType.getTypeFromBoat(vehicle.getItem()) != null || vehicle.is(Items.MINECART);
 	}
 
 	@Override
@@ -56,11 +40,8 @@ public class ChestVehicleRecipe extends CustomRecipe {
 		if (chestSlot == -1)
 			return ItemStack.EMPTY;
 
-		ItemStack result = cachedResults.get(input.getItem(1 - chestSlot).getItem());
-		if (result == null)
-			return ItemStack.EMPTY;
-
-		result = result.copy();
+		ItemStack vehicle = input.getItem(1 - chestSlot);
+		ItemStack result = new ItemStack(vehicle.is(Items.MINECART) ? Items.CHEST_MINECART : BoatloadBoatType.getTypeFromBoat(vehicle.getItem()).chestBoat().get());
 		result.set(BoatloadDataComponents.CHEST, new ItemStackWrapper(input.getItem(chestSlot).copy()));
 		return result;
 	}

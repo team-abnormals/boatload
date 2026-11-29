@@ -7,8 +7,6 @@ import com.mojang.math.Axis;
 import com.teamabnormals.blueprint.client.renderer.HasBlueprintBoatType;
 import com.teamabnormals.blueprint.common.entity.BlueprintBoat;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
-import com.teamabnormals.boatload.client.model.FurnaceBoatModel;
-import com.teamabnormals.boatload.client.model.LargeBoatModel;
 import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
@@ -16,13 +14,11 @@ import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
-import com.teamabnormals.boatload.core.api.CushionVehicle;
+import com.teamabnormals.boatload.core.api.VehicleCushionModel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.model.ChestBoatModel;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -33,7 +29,6 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -56,9 +51,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class BoatloadUtil {
-	public static final String WITH_KEY = "tooltip.boatload.with";
 	public static final Component ENDER_CHEST_TITLE = Component.translatable("container.enderchest");
-	private static final ResourceLocation CUSHION_TEXTURE = Boatload.location("textures/entity/boat/cushion.png");
+	public static final String WITH_KEY = "tooltip.boatload.with";
 
 	public static List<Item> getItems() {
 		List<Item> items = Lists.newArrayList();
@@ -119,7 +113,7 @@ public class BoatloadUtil {
 		return !BoatloadConfig.COMMON.variantChestVehicles.get();
 	}
 
-	public static void renderChest(Boat boat, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+	public static void renderChest(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 		ItemStack stack = ((IDataManager) boat).getValue(BoatloadTrackedData.CHEST);
 		if (stack.isEmpty()) {
 			stack = new ItemStack(Items.CHEST);
@@ -188,19 +182,18 @@ public class BoatloadUtil {
 		poseStack.popPose();
 	}
 
-	public static void renderCushion(VehicleEntity vehicle, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, EntityModel<?> boatModel) {
-		if (boatModel instanceof CushionVehicle cushionVehicle) {
+	public static void renderCushion(VehicleEntity vehicle, PoseStack poseStack, MultiBufferSource buffer, int packedLight, EntityModel<?> boatModel) {
+		if (boatModel instanceof VehicleCushionModel vehicleCushionModel) {
 			getCushionColor(vehicle).ifPresent(color -> {
-				Material material = boatModel instanceof MinecartModel ? BoatloadMaterials.getCushionMaterial("minecart", color)
-						: boatModel instanceof LargeBoatModel ? BoatloadMaterials.getCushionMaterial("large_boat", color)
-						: (boatModel instanceof ChestBoatModel || boatModel instanceof FurnaceBoatModel) ? BoatloadMaterials.getCushionMaterial("chest_boat", color)
-						: BoatloadMaterials.getCushionMaterial("boat", color);
-
+				Material material = BoatloadMaterials.getCushionMaterial(vehicleCushionModel.boatload$getMaterialName(), color);
 				VertexConsumer consumer = material.buffer(buffer, RenderType::entityCutout);
-				boatModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
-				cushionVehicle.boatload$setVisible(true);
-				cushionVehicle.boatload$cushion().render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
-				cushionVehicle.boatload$setVisible(false);
+				if (vehicleCushionModel.boatload$shouldRenderAsOverlay()) {
+					boatModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+				}
+
+				vehicleCushionModel.boatload$setVisible(true);
+				vehicleCushionModel.boatload$cushion().render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY);
+				vehicleCushionModel.boatload$setVisible(false);
 			});
 		}
 	}
@@ -210,14 +203,14 @@ public class BoatloadUtil {
 	}
 
 	public static void renderBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-		BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, isRaft(boat) ? 0.055D : 0.085D, 0.626D, 63.0F, false);
-	}
-
-	public static void renderLargeBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-		if (!isRaft(boat)) {
-			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, 0.085D, 0.782D, 126.0F, false);
+		if (boat instanceof LargeBoat) {
+			if (!isRaft(boat)) {
+				BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, 0.085D, 0.782D, 126.0F, false);
+			} else {
+				BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, 0.055D, 1.251D, 91.0F, false);
+			}
 		} else {
-			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, 0.055D, 1.251D, 91.0F, false);
+			BoatloadUtil.renderText(boat, poseStack, buffer, packedLight, 0.013F, isRaft(boat) ? 0.055D : 0.085D, 0.626D, 63.0F, false);
 		}
 	}
 

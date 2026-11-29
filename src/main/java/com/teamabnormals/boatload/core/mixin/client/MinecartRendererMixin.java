@@ -21,8 +21,8 @@ public abstract class MinecartRendererMixin<T extends AbstractMinecart> {
 	protected EntityModel<T> model;
 
 	@Inject(method = "render(Lnet/minecraft/world/entity/vehicle/AbstractMinecart;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V", ordinal = 1))
-	private void renderBoatName(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
-		BoatloadUtil.renderCushion(entity, entityYaw, partialTicks, poseStack, buffer, packedLight, this.model);
+	private void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
+		BoatloadUtil.renderCushion(entity, poseStack, buffer, packedLight, this.model);
 		BoatloadUtil.renderMinecartText(entity, poseStack, buffer, packedLight);
 	}
 }

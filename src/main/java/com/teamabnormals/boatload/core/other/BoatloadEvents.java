@@ -45,6 +45,31 @@ public class BoatloadEvents {
 		if (event.getTarget() instanceof VehicleEntity vehicle) {
 			IDataManager data = (IDataManager) vehicle;
 
+			if (vehicle instanceof Boat boat && BoatloadConfig.COMMON.bannerBoats.get()) {
+				ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
+
+				if (stack.getItem() instanceof BannerItem && banner.isEmpty()) {
+					level.playSound(null, boat, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
+					ItemStack copyStack = stack.copy();
+					copyStack.setCount(1);
+					stack.consume(1, player);
+					data.setValue(BoatloadTrackedData.BANNER, copyStack);
+					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+					event.setCanceled(true);
+					return;
+				}
+
+				if (stack.is(Tags.Items.TOOLS_SHEAR) && !banner.isEmpty()) {
+					level.playSound(null, boat, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+					boat.spawnAtLocation(banner, boat.getBbHeight());
+					stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+					data.setValue(BoatloadTrackedData.BANNER, ItemStack.EMPTY);
+					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+					event.setCanceled(true);
+					return;
+				}
+			}
+
 			ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
 			Optional<DyeColor> color = BoatloadUtil.getCushionColor(stack);
 			if (cushion.isEmpty() && color.isPresent()) {
@@ -75,52 +100,12 @@ public class BoatloadEvents {
 				boolean inkSac = stack.is(Items.INK_SAC);
 				boolean glowInkSac = stack.is(Items.GLOW_INK_SAC);
 				boolean hasGlowingText = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
-
 				if ((inkSac && hasGlowingText) || (glowInkSac && !hasGlowingText)) {
 					level.playSound(null, vehicle, glowInkSac ? SoundEvents.GLOW_INK_SAC_USE : SoundEvents.INK_SAC_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
 					stack.consume(1, player);
 					data.setValue(BoatloadTrackedData.HAS_GLOWING_TEXT, !hasGlowingText);
 					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
 					event.setCanceled(true);
-				} else if (vehicle instanceof Boat boat && BoatloadConfig.COMMON.bannerBoats.get()) {
-					ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
-
-					if (stack.getItem() instanceof BannerItem && banner.isEmpty()) {
-						level.playSound(null, boat, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
-						ItemStack copyStack = stack.copy();
-						copyStack.setCount(1);
-						stack.consume(1, player);
-						data.setValue(BoatloadTrackedData.BANNER, copyStack);
-						event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-						event.setCanceled(true);
-						return;
-					}
-
-					if (stack.is(Tags.Items.TOOLS_SHEAR) && !banner.isEmpty()) {
-						level.playSound(null, boat, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
-						boat.spawnAtLocation(banner, boat.getBbHeight());
-						stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-						data.setValue(BoatloadTrackedData.BANNER, ItemStack.EMPTY);
-						event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-						event.setCanceled(true);
-					}
-				}
-			}
-		}
-	}
-
-	@SubscribeEvent
-	public static void onEntityTick(EntityTickEvent.Post event) {
-		Entity entity = event.getEntity();
-
-		if (entity.level().isClientSide && entity instanceof VehicleEntity) {
-			ItemStack chest = ((IDataManager) entity).getValue(BoatloadTrackedData.CHEST);
-			if (chest.is(Items.ENDER_CHEST) && entity.getRandom().nextFloat() < 0.04F) {
-				if (entity instanceof ChestBoat) {
-					Vec3 vec3 = BoatloadUtil.isRaft(entity) ? new Vec3(0.0D, 0.5D, -0.5D) : new Vec3(0.0D, 0.1875D, -0.5D);
-					spawnEnderChestParticles(entity.level(), entity.position().add(vec3.yRot(-entity.getYRot() * Mth.DEG_TO_RAD)), entity.getRandom());
-				} else if (entity instanceof MinecartChest) {
-					spawnEnderChestParticles(entity.level(), entity.position().add(new Vec3(0.0D, 0.375D, 0.0D)), entity.getRandom());
 				}
 			}
 		}
@@ -143,6 +128,24 @@ public class BoatloadEvents {
 	public static void onRenderNameTag(RenderNameTagEvent event) {
 		if (event.getEntity() instanceof VehicleEntity) {
 			event.setCanRender(TriState.FALSE);
+		}
+	}
+
+	@SubscribeEvent
+	public static void onEntityTick(EntityTickEvent.Post event) {
+		Entity entity = event.getEntity();
+		Level level = entity.level();
+
+		if (level.isClientSide && entity instanceof VehicleEntity) {
+			ItemStack chest = ((IDataManager) entity).getValue(BoatloadTrackedData.CHEST);
+			if (chest.is(Items.ENDER_CHEST) && entity.getRandom().nextFloat() < 0.04F) {
+				if (entity instanceof ChestBoat) {
+					Vec3 vec3 = BoatloadUtil.isRaft(entity) ? new Vec3(0.0D, 0.5D, -0.5D) : new Vec3(0.0D, 0.1875D, -0.5D);
+					spawnEnderChestParticles(level, entity.position().add(vec3.yRot(-entity.getYRot() * Mth.DEG_TO_RAD)), entity.getRandom());
+				} else if (entity instanceof MinecartChest) {
+					spawnEnderChestParticles(level, entity.position().add(new Vec3(0.0D, 0.375D, 0.0D)), entity.getRandom());
+				}
+			}
 		}
 	}
 

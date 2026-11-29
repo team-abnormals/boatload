@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
+import javax.annotation.Nullable;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -48,6 +49,14 @@ public record BoatloadBoatType(ResourceLocation registryName, Supplier<Item> pla
 			if (type.registryName().equals(name)) return type;
 		}
 		return OAK;
+	}
+
+	@Nullable
+	public static BoatloadBoatType getTypeFromBoat(Item boat) {
+		for (BoatloadBoatType type : values()) {
+			if (boat == type.boat().get()) return type;
+		}
+		return null;
 	}
 
 }

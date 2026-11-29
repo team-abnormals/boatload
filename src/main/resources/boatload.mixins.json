@@ -22,7 +22,8 @@
     "client.ChestBoatModelMixin",
     "client.EntityRendererMixin",
     "client.MinecartModelMixin",
-    "client.MinecartRendererMixin"
+    "client.MinecartRendererMixin",
+    "client.RaftModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

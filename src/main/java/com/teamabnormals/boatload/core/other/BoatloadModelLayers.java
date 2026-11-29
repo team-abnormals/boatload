@@ -4,8 +4,7 @@ import com.teamabnormals.boatload.client.model.FurnaceBoatModel;
 import com.teamabnormals.boatload.client.model.FurnaceRaftModel;
 import com.teamabnormals.boatload.client.model.LargeBoatModel;
 import com.teamabnormals.boatload.client.model.WideRaftModel;
-import com.teamabnormals.boatload.client.renderer.entity.FurnaceBoatRenderer;
-import com.teamabnormals.boatload.client.renderer.entity.LargeBoatRenderer;
+import com.teamabnormals.boatload.client.renderer.entity.BoatloadBoatRenderer;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.registry.BoatloadEntityTypes;
@@ -48,8 +47,8 @@ public class BoatloadModelLayers {
 
 	@SubscribeEvent
 	public static void registerRenderers(RegisterRenderers event) {
-		event.registerEntityRenderer(BoatloadEntityTypes.FURNACE_BOAT.get(), FurnaceBoatRenderer::new);
-		event.registerEntityRenderer(BoatloadEntityTypes.LARGE_BOAT.get(), LargeBoatRenderer::new);
+		event.registerEntityRenderer(BoatloadEntityTypes.FURNACE_BOAT.get(), context -> new BoatloadBoatRenderer(context, true));
+		event.registerEntityRenderer(BoatloadEntityTypes.LARGE_BOAT.get(), context -> new BoatloadBoatRenderer(context, false));
 	}
 
 	@SubscribeEvent

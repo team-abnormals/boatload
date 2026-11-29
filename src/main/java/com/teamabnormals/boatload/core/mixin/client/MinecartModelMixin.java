@@ -1,7 +1,7 @@
 package com.teamabnormals.boatload.core.mixin.client;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.teamabnormals.boatload.core.api.CushionVehicle;
+import com.teamabnormals.boatload.core.api.VehicleCushionModel;
 import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MinecartModel.class)
-public abstract class MinecartModelMixin implements CushionVehicle {
+public abstract class MinecartModelMixin implements VehicleCushionModel {
 
 	@Unique
 	private ModelPart boatload$cushion;
@@ -29,6 +29,11 @@ public abstract class MinecartModelMixin implements CushionVehicle {
 		}
 	}
 
+	@Inject(method = "createBodyLayer", at = @At("TAIL"))
+	private static void createBodyLayer(CallbackInfoReturnable<LayerDefinition> cir, @Local PartDefinition root) {
+		root.addOrReplaceChild("cushion", CubeListBuilder.create().texOffs(10, 14).addBox(-8.0F, -6.0F, -1.0F, 16.0F, 12.0F, 0.0F), PartPose.offsetAndRotation(0.0F, 1.0F, 0.0F, (float) (Math.PI / 2), 0.0F, 0.0F));
+	}
+
 	@Override
 	public ModelPart boatload$cushion() {
 		return this.boatload$cushion;
@@ -39,8 +44,8 @@ public abstract class MinecartModelMixin implements CushionVehicle {
 		this.boatload$cushion.visible = visible;
 	}
 
-	@Inject(method = "createBodyLayer", at = @At("TAIL"))
-	private static void createBodyLayer(CallbackInfoReturnable<LayerDefinition> cir, @Local PartDefinition root) {
-		root.addOrReplaceChild("cushion", CubeListBuilder.create().texOffs(10, 14).addBox(-8.0F, -6.0F, -1.0F, 16.0F, 12.0F, 0.0F), PartPose.offsetAndRotation(0.0F, 1.0F, 0.0F, (float) (Math.PI / 2), 0.0F, 0.0F));
+	@Override
+	public String boatload$getMaterialName() {
+		return "minecart";
 	}
 }

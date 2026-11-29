@@ -54,7 +54,14 @@ public final class ChestVehicleRecipeMaker {
 	}
 
 	private static void addRecipe(List<RecipeHolder<CraftingRecipe>> recipes, String name, Ingredient chest, ItemLike vehicle, ItemLike output, String suffix) {
-		recipes.add(new RecipeHolder<>(Boatload.location("chest_vehicle/" + name + (suffix == null ? "" : "/" + suffix)), new JEIChestVehicleRecipe(CraftingBookCategory.MISC, chest, new ItemStack(vehicle), new ItemStack(output))));
+		ItemStack result = new ItemStack(output);
+
+		ItemStack[] items = chest.getItems();
+		if (items.length == 1) {
+			result.set(BoatloadDataComponents.CHEST, new ItemStackWrapper(items[0].copy()));
+		}
+
+		recipes.add(new RecipeHolder<>(Boatload.location("chest_vehicle/" + name + (suffix == null ? "" : "/" + suffix)), new JEIChestVehicleRecipe(CraftingBookCategory.MISC, chest, new ItemStack(vehicle), result)));
 	}
 
 	public static class ChestVehicleCategoryExtension implements ICraftingCategoryExtension<JEIChestVehicleRecipe> {

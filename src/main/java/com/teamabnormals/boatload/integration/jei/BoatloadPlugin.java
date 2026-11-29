@@ -2,6 +2,7 @@ package com.teamabnormals.boatload.integration.jei;
 
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.integration.jei.ChestVehicleRecipeMaker.ChestVehicleCategoryExtension;
 import com.teamabnormals.boatload.integration.jei.ChestVehicleRecipeMaker.JEIChestVehicleRecipe;
@@ -9,6 +10,7 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
@@ -38,6 +40,13 @@ public class BoatloadPlugin implements IModPlugin {
 		if (BoatloadConfig.COMMON.variantChestVehicles.get()) {
 			registration.addRecipes(RecipeTypes.CRAFTING, ChestVehicleRecipeMaker.createRecipes());
 		}
+	}
+
+	@Override
+	public void registerItemSubtypes(ISubtypeRegistration registration) {
+		BoatloadBoatType.values().forEach(type -> {
+			registration.registerSubtypeInterpreter(type.chestBoat().get(), ChestVehicleSubtypeInterpreter.INSTANCE);
+		});
 	}
 
 	@Override

@@ -5,6 +5,7 @@ import com.teamabnormals.blueprint.core.util.item.CreativeModeTabContentsPopulat
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
 import net.minecraft.world.item.Item;
@@ -92,6 +93,29 @@ public class BoatloadItems {
 
 		if (!BoatloadConfig.COMMON.largeBoats.get()) {
 			removeItems(event, BoatloadBoatType.values().stream().map(type -> type.largeBoat().get()).toArray(Item[]::new));
+		}
+
+		if (event.getTabKey() == TOOLS_AND_UTILITIES) {
+			ItemStack chestMinecart = new ItemStack(Items.CHEST_MINECART);
+			ItemStack enderChestMinecart = chestMinecart.copy();
+			enderChestMinecart.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
+			event.insertAfter(chestMinecart, enderChestMinecart, TabVisibility.PARENT_AND_SEARCH_TABS);
+
+			for (BoatloadBoatType type : BoatloadBoatType.values()) {
+				ItemStack chestBoat = new ItemStack(type.chestBoat().get());
+				ItemStack enderChestBoat = chestBoat.copy();
+				enderChestBoat.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
+				event.insertAfter(chestBoat, enderChestBoat, TabVisibility.PARENT_AND_SEARCH_TABS);
+			}
+		}
+	}
+
+	private static void addItemsAfter(BuildCreativeModeTabContentsEvent event, ItemLike after, ItemLike... items) {
+		ItemStack currentAfter = new ItemStack(after);
+		for (ItemLike item : items) {
+			ItemStack itemStack = new ItemStack(item);
+			event.insertAfter(currentAfter, itemStack, TabVisibility.PARENT_AND_SEARCH_TABS);
+			currentAfter = itemStack;
 		}
 	}
 

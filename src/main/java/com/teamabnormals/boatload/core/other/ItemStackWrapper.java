@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
+import net.minecraft.world.level.ItemLike;
 
 import java.util.function.Consumer;
 
@@ -23,6 +24,10 @@ public final class ItemStackWrapper implements TooltipProvider {
 	public ItemStackWrapper(ItemStack item) {
 		this.item = item;
 		this.hashCode = ItemStack.hashItemAndComponents(item);
+	}
+
+	public static ItemStackWrapper of(ItemLike item) {
+		return new ItemStackWrapper(new ItemStack(item));
 	}
 
 	private ItemStackWrapper() {

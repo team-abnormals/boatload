@@ -4,16 +4,23 @@ import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.ChestBoat;
+import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
@@ -21,6 +28,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -102,6 +110,23 @@ public class BoatloadEvents {
 	}
 
 	@SubscribeEvent
+	public static void onEntityTick(EntityTickEvent.Post event) {
+		Entity entity = event.getEntity();
+
+		if (entity.level().isClientSide && entity instanceof VehicleEntity) {
+			ItemStack chest = ((IDataManager) entity).getValue(BoatloadTrackedData.CHEST);
+			if (chest.is(Items.ENDER_CHEST) && entity.getRandom().nextFloat() < 0.04F) {
+				if (entity instanceof ChestBoat) {
+					Vec3 vec3 = BoatloadUtil.isRaft(entity) ? new Vec3(0.0D, 0.5D, -0.5D) : new Vec3(0.0D, 0.1875D, -0.5D);
+					spawnEnderChestParticles(entity.level(), entity.position().add(vec3.yRot(-entity.getYRot() * Mth.DEG_TO_RAD)), entity.getRandom());
+				} else if (entity instanceof MinecartChest) {
+					spawnEnderChestParticles(entity.level(), entity.position().add(new Vec3(0.0D, 0.375D, 0.0D)), entity.getRandom());
+				}
+			}
+		}
+	}
+
+	@SubscribeEvent
 	public static void onItemTooltip(ItemTooltipEvent event) {
 		Consumer<Component> consumer = event.getToolTip()::add;
 		if (BoatloadConfig.CLIENT.showChestNameInTooltip.get()) {
@@ -118,6 +143,20 @@ public class BoatloadEvents {
 	public static void onRenderNameTag(RenderNameTagEvent event) {
 		if (event.getEntity() instanceof VehicleEntity) {
 			event.setCanRender(TriState.FALSE);
+		}
+	}
+
+	private static void spawnEnderChestParticles(Level level, Vec3 pos, RandomSource random) {
+		for (int i = 0; i < 3; i++) {
+			int j = random.nextInt(2) * 2 - 1;
+			int k = random.nextInt(2) * 2 - 1;
+			double x = pos.x() + 0.25D * j;
+			double y = pos.y() + random.nextFloat();
+			double z = pos.z() + 0.25D * k;
+			double xSpeed = random.nextFloat() * j;
+			double ySpeed = (random.nextFloat() - 0.5D) * 0.125D;
+			double zSpeed = random.nextFloat() * k;
+			level.addParticle(ParticleTypes.PORTAL, x, y, z, xSpeed, ySpeed, zSpeed);
 		}
 	}
 }

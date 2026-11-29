@@ -37,18 +37,23 @@ public class BoatloadEvents {
 		if (event.getTarget() instanceof VehicleEntity vehicle) {
 			IDataManager data = (IDataManager) vehicle;
 
+			ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
 			Optional<DyeColor> color = BoatloadUtil.getCushionColor(stack);
-			if (color.isPresent()) {
-				ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
-				if (cushion.isEmpty()) {
-					level.playSound(null, vehicle, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
-					ItemStack copyStack = stack.copy();
-					copyStack.setCount(1);
-					stack.consume(1, player);
-					data.setValue(BoatloadTrackedData.CUSHION, copyStack);
-					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-					event.setCanceled(true);
-				}
+			if (cushion.isEmpty() && color.isPresent()) {
+				level.playSound(null, vehicle, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
+				ItemStack copyStack = stack.copy();
+				copyStack.setCount(1);
+				stack.consume(1, player);
+				data.setValue(BoatloadTrackedData.CUSHION, copyStack);
+				event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+				event.setCanceled(true);
+			} else if (stack.is(Tags.Items.TOOLS_SHEAR) && !cushion.isEmpty()) {
+				level.playSound(null, vehicle, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+				vehicle.spawnAtLocation(cushion, vehicle.getBbHeight());
+				stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+				data.setValue(BoatloadTrackedData.CUSHION, ItemStack.EMPTY);
+				event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+				event.setCanceled(true);
 			} else if (stack.getItem() instanceof DyeItem dyeItem) {
 				DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
 				if (dyeItem.getDyeColor() != textColor) {

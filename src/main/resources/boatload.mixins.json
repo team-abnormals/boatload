@@ -5,6 +5,7 @@
   "minVersion": "0.8",
   "refmap": "boatload.refmap.json",
   "mixins": [
+    "AbstractMinecartMixin",
     "BoatMixin",
     "ChestBoatMixin",
     "ContainerEntityMixin",

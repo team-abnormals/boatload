@@ -28,9 +28,16 @@ public abstract class VehicleEntityMixin extends Entity {
 	private void addExtraComponent(Item dropItem, CallbackInfo ci, @Local ItemStack stack) {
 		IDataManager data = (IDataManager) this;
 
-		if (this.hasCustomName()) {
+		if (this.hasCustomName() && BoatloadConfig.COMMON.vehicleNaming.get()) {
 			stack.set(BoatloadDataComponents.TEXT_COLOR, data.getValue(BoatloadTrackedData.TEXT_COLOR));
 			stack.set(BoatloadDataComponents.HAS_GLOWING_TEXT, data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT));
+		}
+
+		if (BoatloadConfig.COMMON.variantChestVehicles.get()) {
+			ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
+			if (!chest.isEmpty()) {
+				stack.set(BoatloadDataComponents.CHEST.get(), new ItemStackWrapper(chest));
+			}
 		}
 
 		ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
@@ -42,14 +49,13 @@ public abstract class VehicleEntityMixin extends Entity {
 			}
 		}
 
-		ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
-		if (!chest.isEmpty()) {
-			stack.set(BoatloadDataComponents.CHEST.get(), new ItemStackWrapper(chest));
-		}
-
 		ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
 		if (!cushion.isEmpty()) {
-			stack.set(BoatloadDataComponents.CUSHION.get(), new ItemStackWrapper(cushion));
+			if (BoatloadConfig.COMMON.vehicleCushionsDropWhenBroken.get()) {
+				this.spawnAtLocation(cushion.copy());
+			} else {
+				stack.set(BoatloadDataComponents.CUSHION.get(), new ItemStackWrapper(cushion));
+			}
 		}
 	}
 }

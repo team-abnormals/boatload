@@ -23,7 +23,7 @@ public class ChestVehicleRecipe extends CustomRecipe {
 
 	@Override
 	public boolean matches(CraftingInput input, Level level) {
-		if (input.ingredientCount() != 2 || input.size() < 2 || !BoatloadConfig.COMMON.additionalVariantChestVehicles.get())
+		if (input.ingredientCount() != 2 || input.size() < 2 || !BoatloadConfig.COMMON.additionalChestVehicles.get())
 			return false;
 
 		int chestSlot = getChestSlot(input);

@@ -3,7 +3,7 @@ package com.teamabnormals.boatload.core.mixin.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
-import com.teamabnormals.boatload.core.other.BoatloadUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadBannerUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;
@@ -21,7 +21,7 @@ public abstract class EntityRendererMixin<T extends Entity> {
 	private void renderBanner(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo info) {
 		ItemStack banner = ((IDataManager) entity).getValue(BoatloadTrackedData.BANNER);
 		if (entity instanceof Boat boat && !banner.isEmpty()) {
-			BoatloadUtil.renderBanner(boat, entityYaw, partialTicks, poseStack, buffer, packedLight);
+			BoatloadBannerUtil.renderBanner(boat, entityYaw, partialTicks, poseStack, buffer, packedLight);
 		}
 	}
 }

@@ -7,7 +7,7 @@ import com.teamabnormals.boatload.common.ChestVehicleRecipe;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
-import com.teamabnormals.boatload.core.other.BoatloadUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadConditionSerializers;
 import com.teamabnormals.boatload.core.registry.BoatloadItems;
 import net.minecraft.core.HolderLookup.Provider;

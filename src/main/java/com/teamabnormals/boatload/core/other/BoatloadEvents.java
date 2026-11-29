@@ -3,6 +3,9 @@ package com.teamabnormals.boatload.core.other;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -47,7 +50,6 @@ public class BoatloadEvents {
 
 			if (vehicle instanceof Boat boat && BoatloadConfig.COMMON.bannerBoats.get()) {
 				ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
-
 				if (stack.getItem() instanceof BannerItem && banner.isEmpty()) {
 					level.playSound(null, boat, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
 					ItemStack copyStack = stack.copy();
@@ -70,33 +72,44 @@ public class BoatloadEvents {
 				}
 			}
 
-			ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
-			Optional<DyeColor> color = BoatloadUtil.getCushionColor(stack);
-			if (cushion.isEmpty() && color.isPresent()) {
-				level.playSound(null, vehicle, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
-				ItemStack copyStack = stack.copy();
-				copyStack.setCount(1);
-				stack.consume(1, player);
-				data.setValue(BoatloadTrackedData.CUSHION, copyStack);
-				event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-				event.setCanceled(true);
-			} else if (stack.is(Tags.Items.TOOLS_SHEAR) && !cushion.isEmpty()) {
-				level.playSound(null, vehicle, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
-				vehicle.spawnAtLocation(cushion, vehicle.getBbHeight());
-				stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-				data.setValue(BoatloadTrackedData.CUSHION, ItemStack.EMPTY);
-				event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-				event.setCanceled(true);
-			} else if (stack.getItem() instanceof DyeItem dyeItem) {
-				DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
-				if (dyeItem.getDyeColor() != textColor) {
-					level.playSound(null, vehicle, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+			if (BoatloadConfig.COMMON.vehicleCushions.get()) {
+				ItemStack cushion = data.getValue(BoatloadTrackedData.CUSHION);
+				Optional<DyeColor> color = BoatloadCushionUtil.getCushionColor(stack);
+				if (cushion.isEmpty() && color.isPresent()) {
+					level.playSound(null, vehicle, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
+					ItemStack copyStack = stack.copy();
+					copyStack.setCount(1);
 					stack.consume(1, player);
-					data.setValue(BoatloadTrackedData.TEXT_COLOR, dyeItem.getDyeColor());
+					data.setValue(BoatloadTrackedData.CUSHION, copyStack);
 					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
 					event.setCanceled(true);
+					return;
 				}
-			} else {
+
+				if (stack.is(Tags.Items.TOOLS_SHEAR) && !cushion.isEmpty()) {
+					level.playSound(null, vehicle, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+					vehicle.spawnAtLocation(cushion, vehicle.getBbHeight());
+					stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+					data.setValue(BoatloadTrackedData.CUSHION, ItemStack.EMPTY);
+					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+					event.setCanceled(true);
+					return;
+				}
+			}
+
+			if (BoatloadConfig.COMMON.vehicleNaming.get()) {
+				if (stack.getItem() instanceof DyeItem dyeItem) {
+					DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
+					if (dyeItem.getDyeColor() != textColor) {
+						level.playSound(null, vehicle, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+						stack.consume(1, player);
+						data.setValue(BoatloadTrackedData.TEXT_COLOR, dyeItem.getDyeColor());
+						event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+						event.setCanceled(true);
+						return;
+					}
+				}
+
 				boolean inkSac = stack.is(Items.INK_SAC);
 				boolean glowInkSac = stack.is(Items.GLOW_INK_SAC);
 				boolean hasGlowingText = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
@@ -114,19 +127,22 @@ public class BoatloadEvents {
 	@SubscribeEvent
 	public static void onItemTooltip(ItemTooltipEvent event) {
 		Consumer<Component> consumer = event.getToolTip()::add;
-		if (BoatloadConfig.CLIENT.showChestNameInTooltip.get()) {
+		if (BoatloadConfig.CLIENT.displayChestNameInTooltip.get()) {
 			event.getItemStack().addToTooltip(BoatloadDataComponents.CHEST, event.getContext(), consumer, event.getFlags());
 		}
-		if (BoatloadConfig.CLIENT.showBannerInTooltip.get()) {
-			event.getItemStack().addToTooltip(BoatloadDataComponents.BANNER, event.getContext(), consumer, event.getFlags());
+
+		if (BoatloadConfig.CLIENT.displayCushionNameInTooltip.get()) {
+			event.getItemStack().addToTooltip(BoatloadDataComponents.CUSHION, event.getContext(), consumer, event.getFlags());
 		}
 
-		event.getItemStack().addToTooltip(BoatloadDataComponents.CUSHION, event.getContext(), consumer, event.getFlags());
+		if (BoatloadConfig.CLIENT.displayBannerInTooltip.get()) {
+			event.getItemStack().addToTooltip(BoatloadDataComponents.BANNER, event.getContext(), consumer, event.getFlags());
+		}
 	}
 
 	@SubscribeEvent
 	public static void onRenderNameTag(RenderNameTagEvent event) {
-		if (event.getEntity() instanceof VehicleEntity) {
+		if (event.getEntity() instanceof VehicleEntity && !BoatloadConfig.CLIENT.displayVehicleNameTag.get()) {
 			event.setCanRender(TriState.FALSE);
 		}
 	}
@@ -135,10 +151,8 @@ public class BoatloadEvents {
 	public static void onEntityTick(EntityTickEvent.Post event) {
 		Entity entity = event.getEntity();
 		Level level = entity.level();
-
-		if (level.isClientSide && entity instanceof VehicleEntity) {
-			ItemStack chest = ((IDataManager) entity).getValue(BoatloadTrackedData.CHEST);
-			if (chest.is(Items.ENDER_CHEST) && entity.getRandom().nextFloat() < 0.04F) {
+		if (level.isClientSide && entity instanceof VehicleEntity && BoatloadChestUtil.hasEnderChest(entity)) {
+			if (entity.getRandom().nextFloat() < 0.04F) {
 				if (entity instanceof ChestBoat) {
 					Vec3 vec3 = BoatloadUtil.isRaft(entity) ? new Vec3(0.0D, 0.5D, -0.5D) : new Vec3(0.0D, 0.1875D, -0.5D);
 					spawnEnderChestParticles(level, entity.position().add(vec3.yRot(-entity.getYRot() * Mth.DEG_TO_RAD)), entity.getRandom());

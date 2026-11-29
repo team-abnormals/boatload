@@ -37,9 +37,7 @@ public class BoatloadPlugin implements IModPlugin {
 
 	@Override
 	public void registerRecipes(IRecipeRegistration registration) {
-		if (BoatloadConfig.COMMON.variantChestVehicles.get()) {
-			registration.addRecipes(RecipeTypes.CRAFTING, ChestVehicleRecipeMaker.createRecipes());
-		}
+		registration.addRecipes(RecipeTypes.CRAFTING, ChestVehicleRecipeMaker.createRecipes());
 	}
 
 	@Override
@@ -51,14 +49,16 @@ public class BoatloadPlugin implements IModPlugin {
 
 	@Override
 	public void onRuntimeAvailable(IJeiRuntime runtime) {
-		RecipeManager recipeManager = Minecraft.getInstance().getConnection().getRecipeManager();
-		List<RecipeHolder<CraftingRecipe>> recipes = recipeManager.getRecipes().stream()
-				.filter(holder -> holder.value() instanceof ShapelessRecipe)
-				.filter(holder -> holder.value().getResultItem(Minecraft.getInstance().level.registryAccess())
-						.is(BoatloadItemTags.VEHICLES_WITH_CHESTS))
-				.map(holder -> (RecipeHolder<CraftingRecipe>) holder)
-				.toList();
+		if (BoatloadConfig.COMMON.variantChestVehicles.get()) {
+			RecipeManager recipeManager = Minecraft.getInstance().getConnection().getRecipeManager();
+			List<RecipeHolder<CraftingRecipe>> recipes = recipeManager.getRecipes().stream()
+					.filter(holder -> holder.value() instanceof ShapelessRecipe)
+					.filter(holder -> holder.value().getResultItem(Minecraft.getInstance().level.registryAccess())
+							.is(BoatloadItemTags.VEHICLES_WITH_CHESTS))
+					.map(holder -> (RecipeHolder<CraftingRecipe>) holder)
+					.toList();
 
-		runtime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, recipes);
+			runtime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, recipes);
+		}
 	}
 }

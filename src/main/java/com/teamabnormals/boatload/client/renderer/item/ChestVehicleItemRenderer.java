@@ -6,9 +6,11 @@ import com.teamabnormals.blueprint.client.model.DynamicItemModel;
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
-import com.teamabnormals.boatload.core.other.BoatloadUtil;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
+import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -49,9 +51,9 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 	public static final ChestVehicleItemRenderer CHEST_RAFT = new ChestVehicleItemRenderer("chest_raft");
 	private final String text;
 
-	public ChestVehicleItemRenderer(String text) {
+	public ChestVehicleItemRenderer(String chestPath) {
 		super(null, null);
-		this.text = text;
+		this.text = chestPath;
 	}
 
 	@Override
@@ -96,7 +98,7 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 
 		ItemStackWrapper cushion = stack.get(BoatloadDataComponents.CUSHION);
 		if (cushion != null && !cushion.getItem().isEmpty()) {
-			Optional<DyeColor> color = BoatloadUtil.getCushionColor(cushion.getItem());
+			Optional<DyeColor> color = BoatloadCushionUtil.getCushionColor(cushion.getItem());
 			if (color.isPresent()) {
 				boolean minecart = stack.is(Items.MINECART);
 				boolean large = stack.is(BlueprintItemTags.LARGE_BOATS);
@@ -129,39 +131,47 @@ public class ChestVehicleItemRenderer extends BlockEntityWithoutLevelRenderer {
 
 	@SubscribeEvent
 	public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-		event.registerItem(new ClientExtension(CHEST_MINECART), Items.MINECART);
-		event.registerItem(new ClientExtension(CHEST_RAFT), Items.BAMBOO_RAFT);
-		for (Holder<Item> item : boats()) {
-			event.registerItem(new ClientExtension(CHEST_BOAT), item);
+		if (BoatloadConfig.COMMON.vehicleCushions.get() && BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
+			event.registerItem(new ClientExtension(CHEST_MINECART), Items.MINECART);
+			event.registerItem(new ClientExtension(CHEST_RAFT), Items.BAMBOO_RAFT);
+			for (Holder<Item> item : boats()) {
+				event.registerItem(new ClientExtension(CHEST_BOAT), item);
+			}
+
+			for (Holder<Item> item : largeBoats()) {
+				event.registerItem(new ClientExtension(CHEST_BOAT), item);
+			}
 		}
 
-		event.registerItem(new ClientExtension(CHEST_MINECART), Items.CHEST_MINECART);
-		event.registerItem(new ClientExtension(CHEST_RAFT), Items.BAMBOO_CHEST_RAFT);
-		for (Holder<Item> item : chestBoats()) {
-			event.registerItem(new ClientExtension(CHEST_BOAT), item);
-		}
-
-		for (Holder<Item> item : largeBoats()) {
-			event.registerItem(new ClientExtension(CHEST_BOAT), item);
+		if (!BoatloadChestUtil.shouldShowOriginalChest() && BoatloadConfig.CLIENT.displayChestVariantOverlay.get()) {
+			event.registerItem(new ClientExtension(CHEST_MINECART), Items.CHEST_MINECART);
+			event.registerItem(new ClientExtension(CHEST_RAFT), Items.BAMBOO_CHEST_RAFT);
+			for (Holder<Item> item : chestBoats()) {
+				event.registerItem(new ClientExtension(CHEST_BOAT), item);
+			}
 		}
 	}
 
 	@SubscribeEvent
 	public static void onModelBake(ModelEvent.ModifyBakingResult event) {
-		wrapModel(event, Items.MINECART);
-		wrapModel(event, Items.BAMBOO_RAFT);
-		for (Holder<Item> item : boats()) {
-			wrapModel(event, item.value());
-		}
-
-		wrapModel(event, Items.CHEST_MINECART);
-		wrapModel(event, Items.BAMBOO_CHEST_RAFT);
-		for (Holder<Item> item : chestBoats()) {
-			wrapModel(event, item.value());
+		if (BoatloadConfig.COMMON.vehicleCushions.get() && BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
+			wrapModel(event, Items.MINECART);
+			wrapModel(event, Items.BAMBOO_RAFT);
+			for (Holder<Item> item : boats()) {
+				wrapModel(event, item.value());
+			}
 		}
 
 		for (Holder<Item> item : largeBoats()) {
 			wrapModel(event, item.value());
+		}
+
+		if (!BoatloadChestUtil.shouldShowOriginalChest() && BoatloadConfig.CLIENT.displayChestVariantOverlay.get()) {
+			wrapModel(event, Items.CHEST_MINECART);
+			wrapModel(event, Items.BAMBOO_CHEST_RAFT);
+			for (Holder<Item> item : chestBoats()) {
+				wrapModel(event, item.value());
+			}
 		}
 	}
 

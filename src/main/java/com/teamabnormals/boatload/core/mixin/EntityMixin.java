@@ -1,12 +1,11 @@
 package com.teamabnormals.boatload.core.mixin;
 
-import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
-import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
-import com.teamabnormals.boatload.core.other.BoatloadUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadBannerUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,13 +17,9 @@ public abstract class EntityMixin {
 
 	@Inject(method = "causeFallDamage", at = @At(value = "HEAD"))
 	private void dropBannerUponFalling(float distance, float damageMultiplier, DamageSource source, CallbackInfoReturnable<Boolean> info) {
-		if ((Object) this instanceof Boat boat) {
-			if (!boat.level().isClientSide && !boat.isRemoved()) {
-				ItemStack banner = ((IDataManager) this).getValue(BoatloadTrackedData.BANNER);
-				if (banner != null && !banner.isEmpty() && boat.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-					boat.spawnAtLocation(banner);
-				}
-			}
+		if ((Object) this instanceof Boat boat && !boat.level().isClientSide() && !boat.isRemoved() && boat.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+			BoatloadBannerUtil.attemptDropBanner(boat);
+			BoatloadCushionUtil.attemptDropCushion(boat);
 		}
 	}
 

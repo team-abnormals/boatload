@@ -1,11 +1,11 @@
 package com.teamabnormals.boatload.integration.jei;
 
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,6 +18,9 @@ public class ChestVehicleSubtypeInterpreter implements ISubtypeInterpreter<ItemS
 
 	@Override
 	public @Nullable Object getSubtypeData(ItemStack stack, UidContext context) {
+		if (!BoatloadConfig.COMMON.additionalChestVehicles.get())
+			return null;
+
 		ItemStackWrapper wrapper = stack.get(BoatloadDataComponents.CHEST);
 		if (wrapper != null) {
 			ItemStack chest = wrapper.getItem();
@@ -30,6 +33,9 @@ public class ChestVehicleSubtypeInterpreter implements ISubtypeInterpreter<ItemS
 
 	@Override
 	public String getLegacyStringSubtypeInfo(ItemStack stack, UidContext context) {
+		if (!BoatloadConfig.COMMON.additionalChestVehicles.get())
+			return "";
+
 		if (stack.has(BoatloadDataComponents.CHEST)) {
 			ItemStack chest = stack.get(BoatloadDataComponents.CHEST).getItem();
 			if (chest.is(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES)) {

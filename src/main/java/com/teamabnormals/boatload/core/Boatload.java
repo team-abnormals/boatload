@@ -1,6 +1,5 @@
 package com.teamabnormals.boatload.core;
 
-import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.blueprint.core.util.registry.RegistryHelper;
 import com.teamabnormals.boatload.core.data.client.BoatloadItemModelProvider;
 import com.teamabnormals.boatload.core.data.client.BoatloadLanguageProvider;
@@ -9,6 +8,7 @@ import com.teamabnormals.boatload.core.data.server.BoatloadBlockTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadItemTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadRecipeProvider;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
+import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.registry.*;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
 import net.minecraft.core.HolderLookup.Provider;
@@ -18,7 +18,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -55,7 +54,7 @@ public class Boatload {
 	}
 
 	private void commonSetup(FMLCommonSetupEvent event) {
-		EntitySelector.CONTAINER_ENTITY_SELECTOR = entity -> entity instanceof Container && entity.isAlive() && !(entity instanceof IDataManager data && data.getValue(BoatloadTrackedData.CHEST).is(Items.ENDER_CHEST));
+		EntitySelector.CONTAINER_ENTITY_SELECTOR = entity -> entity instanceof Container && entity.isAlive() && !BoatloadChestUtil.hasEnderChest(entity);
 	}
 
 	private void clientSetup(FMLClientSetupEvent event) {

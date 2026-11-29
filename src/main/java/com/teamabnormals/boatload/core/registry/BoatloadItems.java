@@ -95,7 +95,7 @@ public class BoatloadItems {
 			removeItems(event, BoatloadBoatType.values().stream().map(type -> type.largeBoat().get()).toArray(Item[]::new));
 		}
 
-		if (event.getTabKey() == TOOLS_AND_UTILITIES) {
+		if (event.getTabKey() == TOOLS_AND_UTILITIES && BoatloadConfig.COMMON.additionalChestVehicles.get() && BoatloadConfig.COMMON.additionalChestVehiclesInCreative.get()) {
 			ItemStack chestMinecart = new ItemStack(Items.CHEST_MINECART);
 			ItemStack enderChestMinecart = chestMinecart.copy();
 			enderChestMinecart.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
@@ -107,15 +107,6 @@ public class BoatloadItems {
 				enderChestBoat.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
 				event.insertAfter(chestBoat, enderChestBoat, TabVisibility.PARENT_AND_SEARCH_TABS);
 			}
-		}
-	}
-
-	private static void addItemsAfter(BuildCreativeModeTabContentsEvent event, ItemLike after, ItemLike... items) {
-		ItemStack currentAfter = new ItemStack(after);
-		for (ItemLike item : items) {
-			ItemStack itemStack = new ItemStack(item);
-			event.insertAfter(currentAfter, itemStack, TabVisibility.PARENT_AND_SEARCH_TABS);
-			currentAfter = itemStack;
 		}
 	}
 

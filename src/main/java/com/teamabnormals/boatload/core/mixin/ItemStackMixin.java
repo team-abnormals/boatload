@@ -3,8 +3,8 @@ package com.teamabnormals.boatload.core.mixin;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
-import com.teamabnormals.boatload.core.other.BoatloadUtil;
 import com.teamabnormals.boatload.core.other.ItemStackWrapper;
+import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -24,11 +24,11 @@ public class ItemStackMixin {
 			ItemStackWrapper chest = stack.get(BoatloadDataComponents.CHEST);
 			if (chest != null) {
 				if (stack.is(Items.CHEST_MINECART)) {
-					cir.setReturnValue(BoatloadUtil.getDynamicChestBoatName(Items.MINECART, chest));
+					cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(Items.MINECART, chest));
 				} else {
 					for (BoatloadBoatType type : BoatloadBoatType.values()) {
 						if ((Object) this == type.chestBoat().get()) {
-							cir.setReturnValue(BoatloadUtil.getDynamicChestBoatName(type.boat().get(), chest));
+							cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(type.boat().get(), chest));
 							return;
 						}
 					}

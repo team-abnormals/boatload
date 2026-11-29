@@ -2,7 +2,8 @@ package com.teamabnormals.boatload.core.data.client;
 
 import com.teamabnormals.blueprint.core.data.client.BlueprintLanguageProvider;
 import com.teamabnormals.boatload.core.Boatload;
-import com.teamabnormals.boatload.core.other.BoatloadUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadEntityTypes;
 import com.teamabnormals.boatload.core.registry.BoatloadItems;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,7 +19,7 @@ public class BoatloadLanguageProvider extends BlueprintLanguageProvider {
 
 	@Override
 	protected void addTranslations() {
-		this.add(BoatloadUtil.WITH_KEY, "%s with %s");
+		this.add(BoatloadChestUtil.WITH_KEY, "%s with %s");
 
 		this.add(BoatloadEntityTypes.FURNACE_BOAT.get(), "Boat with Furnace");
 		this.add(BoatloadEntityTypes.LARGE_BOAT.get(), "Large Boat");

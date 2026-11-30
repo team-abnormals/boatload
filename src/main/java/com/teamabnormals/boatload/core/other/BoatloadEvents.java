@@ -6,6 +6,7 @@ import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.other.BoatloadDataMaps.VehicleCushion;
 import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadTextUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.core.component.DataComponents;
@@ -111,27 +112,29 @@ public class BoatloadEvents {
 					}
 				}
 
-				if (stack.getItem() instanceof DyeItem dyeItem) {
-					DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
-					if (dyeItem.getDyeColor() != textColor) {
-						level.playSound(null, vehicle, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+				if (!BoatloadTextUtil.isOarless(vehicle)) {
+					if (stack.getItem() instanceof DyeItem dyeItem) {
+						DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
+						if (dyeItem.getDyeColor() != textColor) {
+							level.playSound(null, vehicle, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+							stack.consume(1, player);
+							data.setValue(BoatloadTrackedData.TEXT_COLOR, dyeItem.getDyeColor());
+							event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+							event.setCanceled(true);
+							return;
+						}
+					}
+
+					boolean inkSac = stack.is(Items.INK_SAC);
+					boolean glowInkSac = stack.is(Items.GLOW_INK_SAC);
+					boolean hasGlowingText = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
+					if ((inkSac && hasGlowingText) || (glowInkSac && !hasGlowingText)) {
+						level.playSound(null, vehicle, glowInkSac ? SoundEvents.GLOW_INK_SAC_USE : SoundEvents.INK_SAC_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
 						stack.consume(1, player);
-						data.setValue(BoatloadTrackedData.TEXT_COLOR, dyeItem.getDyeColor());
+						data.setValue(BoatloadTrackedData.HAS_GLOWING_TEXT, !hasGlowingText);
 						event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
 						event.setCanceled(true);
-						return;
 					}
-				}
-
-				boolean inkSac = stack.is(Items.INK_SAC);
-				boolean glowInkSac = stack.is(Items.GLOW_INK_SAC);
-				boolean hasGlowingText = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
-				if ((inkSac && hasGlowingText) || (glowInkSac && !hasGlowingText)) {
-					level.playSound(null, vehicle, glowInkSac ? SoundEvents.GLOW_INK_SAC_USE : SoundEvents.INK_SAC_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
-					stack.consume(1, player);
-					data.setValue(BoatloadTrackedData.HAS_GLOWING_TEXT, !hasGlowingText);
-					event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-					event.setCanceled(true);
 				}
 			}
 		}

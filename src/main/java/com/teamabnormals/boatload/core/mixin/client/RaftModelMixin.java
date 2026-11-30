@@ -7,7 +7,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,6 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(RaftModel.class)
 public abstract class RaftModelMixin implements VehicleCushionModel {
 
+	@Shadow
+	@Final
+	private ModelPart leftPaddle;
+	@Shadow
+	@Final
+	private ModelPart rightPaddle;
 	@Unique
 	private ModelPart boatload$cushion;
 
@@ -40,6 +48,12 @@ public abstract class RaftModelMixin implements VehicleCushionModel {
 	@Override
 	public void boatload$setVisible(boolean visible) {
 		this.boatload$cushion.visible = visible;
+	}
+
+	@Override
+	public void boatload$setPaddleVisibility(boolean visible) {
+		this.leftPaddle.visible = visible;
+		this.rightPaddle.visible = visible;
 	}
 
 	@Override

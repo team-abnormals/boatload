@@ -5,6 +5,7 @@ import com.mojang.math.Transformation;
 import com.teamabnormals.blueprint.client.model.DynamicItemModel;
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.BoatloadDataMaps.VehicleCushion;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
@@ -40,10 +41,7 @@ import net.neoforged.neoforge.client.model.SimpleModelState;
 import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 import org.joml.Vector3f;
 
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @EventBusSubscriber(modid = Boatload.MOD_ID, value = Dist.CLIENT)
 public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer implements IClientItemExtensions {
@@ -67,7 +65,7 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		WrappedGeneratedItemModel model = (WrappedGeneratedItemModel) modelManager.getModel(ModelResourceLocation.inventory(vehicleLocation));
 		itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, model.getOriginal());
 
-		if (stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS)) {
+		if (stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.CLIENT.displayChestVariantOverlay.get()) {
 			ItemStackWrapper chest = stack.get(BoatloadDataComponents.CHEST);
 			if (chest != null && !chest.getItem().isEmpty()) {
 				TextureAtlasSprite sprite = getChestSprite(modelManager, getFolderForItem(stack), chest.getItem());
@@ -84,7 +82,7 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		}
 
 		ItemStackWrapper cushion = stack.get(BoatloadDataComponents.CUSHION);
-		if (cushion != null && !cushion.getItem().isEmpty()) {
+		if (cushion != null && !cushion.getItem().isEmpty() && BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
 			BoatloadCushionUtil.getVehicleCushion(cushion.getItem()).map(c -> getCushionSprite(modelManager, stack, c))
 					.ifPresent(sprite -> renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite));
 		}
@@ -164,6 +162,10 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 	}
 
 	private static List<Item> collectVehicles() {
+		if (!BoatloadConfig.CLIENT.displayChestVariantOverlay.get() && !BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
+			return Collections.emptyList();
+		}
+
 		return BuiltInRegistries.ITEM.stream().filter(item -> {
 			String path = BuiltInRegistries.ITEM.getKey(item).getPath();
 			return path.contains("_boat") || path.contains("_raft") || path.contains("minecart");

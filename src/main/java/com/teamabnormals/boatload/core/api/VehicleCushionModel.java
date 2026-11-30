@@ -10,6 +10,8 @@ public interface VehicleCushionModel {
 
 	void boatload$setVisible(boolean visible);
 
+	void boatload$setPaddleVisibility(boolean visible);
+
 	String boatload$getMaterialName();
 
 	default boolean boatload$shouldRenderAsOverlay() {

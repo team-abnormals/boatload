@@ -21,6 +21,14 @@ import net.minecraft.world.item.DyeColor;
 
 public class BoatloadTextUtil {
 
+	public static boolean isOarless(VehicleEntity vehicle) {
+		if (vehicle instanceof Boat boat && boat.hasCustomName()) {
+			String s = ChatFormatting.stripFormatting(boat.getName().getString());
+			return "nor".equals(s) || "noar".equals(s);
+		}
+		return false;
+	}
+
 	public static void renderMinecartText(AbstractMinecart minecart, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 		renderText(minecart, poseStack, buffer, packedLight, 0.015F, 0.05D, 0.501D, 38.0F, true);
 	}
@@ -39,7 +47,7 @@ public class BoatloadTextUtil {
 	}
 
 	public static void renderText(VehicleEntity vehicle, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float scale, double heightOffset, double sideOffset, float textStart, boolean centered) {
-		if (vehicle.hasCustomName() && vehicle instanceof IDataManager data && BoatloadConfig.COMMON.vehicleNaming.get()) {
+		if (vehicle.hasCustomName() && !isOarless(vehicle) && vehicle instanceof IDataManager data && BoatloadConfig.COMMON.vehicleNaming.get()) {
 			Font font = Minecraft.getInstance().font;
 
 			int color = data.getValue(BoatloadTrackedData.TEXT_COLOR).getTextColor();

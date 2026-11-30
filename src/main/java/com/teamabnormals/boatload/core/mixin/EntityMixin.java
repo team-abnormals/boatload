@@ -2,6 +2,7 @@ package com.teamabnormals.boatload.core.mixin;
 
 import com.teamabnormals.boatload.core.other.util.BoatloadBannerUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadTextUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -27,6 +28,13 @@ public abstract class EntityMixin {
 	private void fireImmune(CallbackInfoReturnable<Boolean> cir) {
 		if (BoatloadUtil.isNetherBoat((Entity) (Object) this)) {
 			cir.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "isVehicle", at = @At(value = "HEAD"), cancellable = true)
+	private void isVehicle(CallbackInfoReturnable<Boolean> cir) {
+		if (((Object) this) instanceof Boat boat && BoatloadTextUtil.isOarless(boat)) {
+			cir.setReturnValue(false);
 		}
 	}
 }

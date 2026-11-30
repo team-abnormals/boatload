@@ -8,6 +8,7 @@ import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -99,6 +100,17 @@ public class BoatloadEvents {
 			}
 
 			if (BoatloadConfig.COMMON.vehicleNaming.get()) {
+				if (stack.getItem() instanceof NameTagItem) {
+					Component component = stack.get(DataComponents.CUSTOM_NAME);
+					if (component != null && !player.level().isClientSide()) {
+						vehicle.setCustomName(component);
+						stack.consume(1, player);
+						event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+						event.setCanceled(true);
+						return;
+					}
+				}
+
 				if (stack.getItem() instanceof DyeItem dyeItem) {
 					DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
 					if (dyeItem.getDyeColor() != textColor) {

@@ -1,7 +1,11 @@
 package com.teamabnormals.boatload.core.mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.teamabnormals.boatload.core.api.VehicleCushionModel;
 import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadTextUtil;
@@ -23,6 +27,17 @@ public abstract class BoatRendererMixin {
 	private void render(Boat entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight, CallbackInfo ci) {
 		if (entity instanceof ChestBoat) {
 			BoatloadChestUtil.renderChest(entity, poseStack, buffer, packedLight);
+		}
+	}
+
+	@WrapOperation(method = "render(Lnet/minecraft/world/entity/vehicle/Boat;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ListModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;II)V"))
+	private void hidePaddles(ListModel<Boat> model, PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, Operation<Void> original, Boat boat) {
+		if (model instanceof VehicleCushionModel boatModel && BoatloadTextUtil.isOarless(boat)) {
+			boatModel.boatload$setPaddleVisibility(false);
+			model.renderToBuffer(poseStack, vertexConsumer, i, j);
+			boatModel.boatload$setPaddleVisibility(true);
+		} else {
+			original.call(model, poseStack, vertexConsumer, i, j);
 		}
 	}
 

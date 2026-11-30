@@ -17,8 +17,10 @@
   * All functionalities of Ender Chests, just a little more portable!
   * Even give off Ender Chest particles
   * As expected, can not interaction with hoppers
-* Named boats will now display their name on each side
-  * You can right-click a boat with dye or glow ink to change how the text is displayed
+* Named vehicles will now display their name on each side
+  * Name Tags are now usable on Boats and Minecarts
+  * You can right-click a vehicle with dye or glow ink to change how the text is displayed
+* Added a client option for 'boat corners', giving boats a squared off model
 * Boats now retain their banners when broken
   * They can be sheared off to get the banner item back
 * Added config options for all features

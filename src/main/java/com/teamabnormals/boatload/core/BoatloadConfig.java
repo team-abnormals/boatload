@@ -53,6 +53,7 @@ public class BoatloadConfig {
 	}
 
 	public static class Client {
+		public final BooleanValue boatModelCorners;
 		public final BooleanValue displayBannerInTooltip;
 		public final BooleanValue displayChestNameInTooltip;
 		public final BooleanValue displayChestVariantOverlay;
@@ -64,6 +65,7 @@ public class BoatloadConfig {
 		public Client(ModConfigSpec.Builder builder) {
 			builder.push("items");
 			builder.push("boats");
+			this.boatModelCorners = builder.comment("If the model of boats and large boats should have their corners filled in, for a more cubed look (requires restart)").define("Boat model corners", false);
 			this.displayBannerInTooltip = builder.comment("If a boat item with a banner attached will display the banner info in the tooltip").define("Display banner in tooltip", true);
 			builder.pop();
 			builder.push("vehicles").comment("In this context, 'vehicle' refers to both boats and minecarts, not just boats");
@@ -71,11 +73,11 @@ public class BoatloadConfig {
 			builder.push("chests");
 			this.displayChestNameInTooltip = builder.comment("If a vehicle item with a chest will display the chest name in the tooltip").define("Display chest name in tooltip", false);
 			this.dynamicChestVehicleItemName = builder.comment("If a vehicle item with a chest will have a dynamic item name based on the chest", "(i.e. 'Spruce Boat with Acacia Chest'", "This will likely not work properly for many languages").define("Dynamic chest vehicle item name", true);
-			this.displayChestVariantOverlay = builder.comment("If a vehicle item with a chest will display an overlay of the chest on its item model (requires restart)").define("Display chest variant overlay", true);
+			this.displayChestVariantOverlay = builder.comment("If a vehicle item with a chest will display an overlay of the chest on its item model (may require restart)").define("Display chest variant overlay", true);
 			builder.pop();
 			builder.push("cushions");
 			this.displayCushionNameInTooltip = builder.comment("If a vehicle item with a cushion will display the cushion name in the tooltip").define("Display cushion name in tooltip", true);
-			this.displayCushionOverlay = builder.comment("If a vehicle item with a cushion will display an overlay of the cushion on its item model (requires restart)").define("Display cushion overlay", true);
+			this.displayCushionOverlay = builder.comment("If a vehicle item with a cushion will display an overlay of the cushion on its item model (may require restart)").define("Display cushion overlay", true);
 			builder.pop();
 			builder.pop();
 			builder.pop();

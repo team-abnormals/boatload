@@ -7,6 +7,7 @@ import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
+import com.teamabnormals.boatload.integration.vanillabackport.VBBoatTypes;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -67,6 +69,14 @@ public class BoatloadItems {
 	public static DeferredItem<Item> WARPED_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.WARPED);
 	public static DeferredItem<Item> LARGE_WARPED_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.WARPED);
 
+	public static final boolean VANILLA_BACKPORT = ModList.get().isLoaded("vanillabackport");
+
+	public static final DeferredItem<Item> PALE_OAK_FURNACE_BOAT = ITEMS.createItem("pale_oak_furnace_boat", VANILLA_BACKPORT ? VBBoatTypes.PALE_OAK_FURNACE_BOAT : () -> new Item(new Item.Properties()));
+	public static final DeferredItem<Item> LARGE_PALE_OAK_BOAT = ITEMS.createItem("large_pale_oak_boat", VANILLA_BACKPORT ? VBBoatTypes.LARGE_PALE_OAK_BOAT : () -> new Item(new Item.Properties()));
+
+	public static final DeferredItem<Item> POPLAR_FURNACE_BOAT = ITEMS.createItem("poplar_furnace_boat", VANILLA_BACKPORT ? VBBoatTypes.POPLAR_FURNACE_BOAT : () -> new Item(new Item.Properties()));
+	public static final DeferredItem<Item> LARGE_POPLAR_BOAT = ITEMS.createItem("large_poplar_boat", VANILLA_BACKPORT ? VBBoatTypes.LARGE_POPLAR_BOAT : () -> new Item(new Item.Properties()));
+
 	public static void setupTabEditors() {
 		CreativeModeTabContentsPopulator.mod(Boatload.MOD_ID)
 				.tab(TOOLS_AND_UTILITIES)
@@ -81,8 +91,11 @@ public class BoatloadItems {
 				.addItemsAfter(of(Items.BAMBOO_CHEST_RAFT),
 						BAMBOO_FURNACE_RAFT, WIDE_BAMBOO_RAFT,
 						CRIMSON_BOAT, CRIMSON_CHEST_BOAT, CRIMSON_FURNACE_BOAT, LARGE_CRIMSON_BOAT,
-						WARPED_BOAT, WARPED_CHEST_BOAT, WARPED_FURNACE_BOAT, LARGE_WARPED_BOAT
-				);
+						WARPED_BOAT, WARPED_CHEST_BOAT, WARPED_FURNACE_BOAT, LARGE_WARPED_BOAT);
+
+		if (VANILLA_BACKPORT) {
+			VBBoatTypes.setupTabEditors();
+		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)

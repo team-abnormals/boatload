@@ -109,8 +109,13 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		ResourceLocation location = chest.getItemHolder().getKey().location().withPrefix("item/" + folder);
 		TextureAtlasSprite sprite = getSprite(manager, location);
 
-		if (sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation()) && location.getPath().contains("trapped_")) {
-			location = location.withPath(location.getPath().replace("trapped_", ""));
+		if (sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
+			location = location.withPath(location.getPath().replace("trapped_", "").replace("waxed_", ""));
+			sprite = getSprite(manager, location);
+		}
+
+		if (sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
+			location = Boatload.location(location.getPath());
 			sprite = getSprite(manager, location);
 		}
 

@@ -44,11 +44,14 @@ sourceSets.main.resources {
 
 dependencies {
     implementation "net.neoforged:neoforge:${project.neoforge}"
-    implementation("com.teamabnormals:blueprint:${project.mc_version}-${project.blueprint}")
-    implementation("com.teamabnormals:woodworks:${project.mc_version}-${project.woodworks}")
+    implementation "com.teamabnormals:blueprint:${project.mc_version}-${project.blueprint}"
+    implementation "com.teamabnormals:woodworks:${project.mc_version}-${project.woodworks}"
 
-    compileOnly("mezz.jei:jei-${project.mc_version}-neoforge-api:${project.jei}")
-    runtimeOnly("mezz.jei:jei-${project.mc_version}-neoforge:${project.jei}")
+    compileOnly "mezz.jei:jei-${project.mc_version}-neoforge-api:${project.jei}"
+    runtimeOnly "mezz.jei:jei-${project.mc_version}-neoforge:${project.jei}"
+
+    implementation "maven.modrinth:vanillabackport:${project.vanillabackport}"
+    implementation "maven.modrinth:platform:${project.platform}"
 }
 
 subsystems {
@@ -59,9 +62,10 @@ subsystems {
 }
 
 repositories {
-    maven { url "https://maven.teamabnormals.com/" }
+    maven { url = "https://maven.teamabnormals.com/" }
     maven { url = "https://maven.blamejared.com/" }
     maven { url = "https://modmaven.dev" }
+    maven { url = "https://api.modrinth.com/maven" }
 }
 
 tasks.withType(ProcessResources).configureEach {

@@ -3,6 +3,7 @@
     "#c:chests/trapped"
   ],
   "values": [
-    "#c:chests/wooden"
+    "#c:chests/wooden",
+    "#minecraft:copper_chests"
   ]
 }

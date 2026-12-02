@@ -25,6 +25,7 @@ import static com.teamabnormals.boatload.core.BoatloadConfig.COMMON;
 
 public class BoatloadRecipeProvider extends RecipeProvider {
 	public static final ModLoadedCondition BOATLOADED = new ModLoadedCondition(Boatload.MOD_ID);
+	public static final ModLoadedCondition VANILLA_BACKPORT_LOADED = new ModLoadedCondition("vanillabackport");
 
 	public static final ConfigValueCondition FURNACE_BOATS_ENABLED = config(COMMON.furnaceBoats, "furnace_boats");
 	public static final ConfigValueCondition LARGE_BOATS_ENABLED = config(COMMON.largeBoats, "large_boats");
@@ -62,7 +63,7 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	}
 
 	public static void furnaceBoat(RecipeOutput consumer, ItemLike furnaceBoat, ItemLike boat) {
-		furnaceBoatBuilder(furnaceBoat, boat).save(consumer.withConditions(FURNACE_BOATS_ENABLED));
+		furnaceBoatBuilder(furnaceBoat, boat).save(consumer.withConditions(isBackportedBoat(furnaceBoat) ? new BlueprintAndCondition(VANILLA_BACKPORT_LOADED, FURNACE_BOATS_ENABLED) : FURNACE_BOATS_ENABLED));
 	}
 
 	public static ShapelessRecipeBuilder furnaceBoatBuilder(ItemLike furnaceBoat, ItemLike boat) {
@@ -70,7 +71,7 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	}
 
 	public static void largeBoat(RecipeOutput consumer, ItemLike largeBoat, ItemLike boat, ItemLike planks) {
-		largeBoatBuilder(largeBoat, boat, planks).save(consumer.withConditions(LARGE_BOATS_ENABLED));
+		largeBoatBuilder(largeBoat, boat, planks).save(consumer.withConditions(isBackportedBoat(largeBoat) ? new BlueprintAndCondition(VANILLA_BACKPORT_LOADED, LARGE_BOATS_ENABLED) : LARGE_BOATS_ENABLED));
 	}
 
 	public static ShapedRecipeBuilder largeBoatBuilder(ItemLike largeBoat, ItemLike boat, ItemLike planks) {
@@ -79,5 +80,9 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 
 	public static ConfigValueCondition config(ModConfigSpec.ConfigValue<?> value, String key) {
 		return new ConfigValueCondition(BoatloadConditionSerializers.CONFIG.get(), value, key, Maps.newHashMap(), false);
+	}
+
+	public static boolean isBackportedBoat(ItemLike boat) {
+		return boat == BoatloadItems.POPLAR_FURNACE_BOAT.get() || boat == BoatloadItems.LARGE_POPLAR_BOAT.get() || boat == BoatloadItems.PALE_OAK_FURNACE_BOAT.get() || boat == BoatloadItems.LARGE_PALE_OAK_BOAT.get();
 	}
 }

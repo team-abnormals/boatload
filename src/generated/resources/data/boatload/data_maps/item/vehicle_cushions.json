@@ -1,51 +1,339 @@
 {
   "values": {
     "minecraft:black_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "black"
+    },
+    "minecraft:black_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "black"
     },
     "minecraft:blue_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "blue"
+    },
+    "minecraft:blue_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "blue"
     },
     "minecraft:brown_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "brown"
+    },
+    "minecraft:brown_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "brown"
     },
     "minecraft:cyan_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "cyan"
+    },
+    "minecraft:cyan_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "cyan"
     },
     "minecraft:gray_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "gray"
+    },
+    "minecraft:gray_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "gray"
     },
     "minecraft:green_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "green"
+    },
+    "minecraft:green_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "green"
     },
     "minecraft:light_blue_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "light_blue"
+    },
+    "minecraft:light_blue_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "light_blue"
     },
     "minecraft:light_gray_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "light_gray"
+    },
+    "minecraft:light_gray_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "light_gray"
     },
     "minecraft:lime_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "lime"
+    },
+    "minecraft:lime_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "lime"
     },
     "minecraft:magenta_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "magenta"
+    },
+    "minecraft:magenta_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "magenta"
     },
     "minecraft:orange_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "orange"
+    },
+    "minecraft:orange_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "orange"
     },
     "minecraft:pink_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "pink"
+    },
+    "minecraft:pink_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "pink"
     },
     "minecraft:purple_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "purple"
+    },
+    "minecraft:purple_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "purple"
     },
     "minecraft:red_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "red"
+    },
+    "minecraft:red_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "red"
     },
     "minecraft:white_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "white"
+    },
+    "minecraft:white_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "white"
     },
     "minecraft:yellow_carpet": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:mod_loaded",
+            "modid": "vanillabackport"
+          }
+        }
+      ],
+      "name": "yellow"
+    },
+    "minecraft:yellow_cushion": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
       "name": "yellow"
     }
   }

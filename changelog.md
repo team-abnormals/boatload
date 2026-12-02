@@ -27,6 +27,7 @@
 * Added integration with Vanilla Backport
   * Added Pale Oak & Poplar Boats with Furnaces
   * Added Large Pale Oak & Poplar Boats
+  * Vehicle cushions will use actual Cushions instead of Carpets
   * Copper Chests can be put in Boats & Minecarts
     * Eventually, Copper Golems will be updated to interact with vehicles with Copper Chests, but this is not a priority
   * No variant chests work in Vanilla Backport boats quite yet due to two bugs on their end

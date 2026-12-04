@@ -10,6 +10,7 @@ import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
+import net.neoforged.fml.ModList;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -48,5 +49,9 @@ public class BoatloadUtil {
 			return boat.getVariant().isRaft();
 		}
 		return false;
+	}
+
+	public static boolean hasVanillaBackport() {
+		return ModList.get().isLoaded("vanillabackport");
 	}
 }

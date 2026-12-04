@@ -10,8 +10,10 @@ import com.teamabnormals.boatload.core.data.server.BoatloadItemTagsProvider;
 import com.teamabnormals.boatload.core.data.server.BoatloadRecipeProvider;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
 import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.*;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
+import com.teamabnormals.boatload.integration.vanillabackport.VBBoatTypes;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
@@ -26,6 +28,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig.Type;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -53,6 +56,10 @@ public class Boatload {
 
 		container.registerConfig(Type.COMMON, BoatloadConfig.COMMON_SPEC);
 		container.registerConfig(Type.CLIENT, BoatloadConfig.CLIENT_SPEC);
+
+		if (BoatloadUtil.hasVanillaBackport()) {
+			bus.register(VBBoatTypes.class);
+		}
 	}
 
 	private void commonSetup(FMLCommonSetupEvent event) {

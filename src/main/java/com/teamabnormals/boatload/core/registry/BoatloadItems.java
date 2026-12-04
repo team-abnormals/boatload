@@ -6,6 +6,7 @@ import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
 import com.teamabnormals.boatload.integration.vanillabackport.VBBoatTypes;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
@@ -69,7 +70,7 @@ public class BoatloadItems {
 	public static DeferredItem<Item> WARPED_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.WARPED);
 	public static DeferredItem<Item> LARGE_WARPED_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.WARPED);
 
-	public static final boolean VANILLA_BACKPORT = ModList.get().isLoaded("vanillabackport");
+	public static final boolean VANILLA_BACKPORT = BoatloadUtil.hasVanillaBackport();
 
 	public static final DeferredItem<Item> PALE_OAK_FURNACE_BOAT = ITEMS.createItem("pale_oak_furnace_boat", VANILLA_BACKPORT ? VBBoatTypes.PALE_OAK_FURNACE_BOAT : () -> new Item(new Item.Properties()));
 	public static final DeferredItem<Item> LARGE_PALE_OAK_BOAT = ITEMS.createItem("large_pale_oak_boat", VANILLA_BACKPORT ? VBBoatTypes.LARGE_PALE_OAK_BOAT : () -> new Item(new Item.Properties()));
@@ -92,10 +93,6 @@ public class BoatloadItems {
 						BAMBOO_FURNACE_RAFT, WIDE_BAMBOO_RAFT,
 						CRIMSON_BOAT, CRIMSON_CHEST_BOAT, CRIMSON_FURNACE_BOAT, LARGE_CRIMSON_BOAT,
 						WARPED_BOAT, WARPED_CHEST_BOAT, WARPED_FURNACE_BOAT, LARGE_WARPED_BOAT);
-
-		if (VANILLA_BACKPORT) {
-			VBBoatTypes.setupTabEditors();
-		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)

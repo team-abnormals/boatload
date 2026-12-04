@@ -2,7 +2,7 @@ plugins {
     id "java-library"
     id "idea"
     id "maven-publish"
-    id "net.neoforged.gradle.userdev" version "7.0.182"
+    id "net.neoforged.moddev" version "2.0.148"
 }
 
 version = "${project.mc_version}-${project.mod_version}"
@@ -13,28 +13,39 @@ base {
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-minecraft.accessTransformers.file rootProject.file("src/main/resources/META-INF/accesstransformer.cfg")
 
-runs {
-    configureEach {
-        systemProperty "forge.logging.markers", "REGISTRIES"
-        systemProperty "forge.logging.console.level", "debug"
+neoForge {
+    version = project.neoforge
+
+    parchment {
+        minecraftVersion = project.mc_version
+        mappingsVersion = project.parchment
     }
-    client {
-        modSources {
-            add project.sourceSets.main
+
+    runs {
+        configureEach {
+            systemProperty "forge.logging.markers", "REGISTRIES"
+            systemProperty "forge.logging.console.level", "debug"
+        }
+
+        client {
+            client()
+        }
+
+        server {
+            server()
+        }
+
+        data {
+            data()
+            programArguments.addAll "--mod", project.mod_id, "--all", "--output", file("src/generated/resources/").getAbsolutePath(), "--existing", file("src/main/resources/").getAbsolutePath(), "--existing-mod", "blueprint"
         }
     }
-    server {
-        modSources {
-            add project.sourceSets.main
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet sourceSets.main
         }
-    }
-    data {
-        modSources {
-            add project.sourceSets.main
-        }
-        arguments.addAll "--mod", project.mod_id, "--all", "--output", file("src/generated/resources/").getAbsolutePath(), "--existing", file("src/main/resources/").getAbsolutePath(), "--existing-mod", "blueprint"
     }
 }
 
@@ -43,7 +54,6 @@ sourceSets.main.resources {
 }
 
 dependencies {
-    implementation "net.neoforged:neoforge:${project.neoforge}"
     implementation "com.teamabnormals:blueprint:${project.mc_version}-${project.blueprint}"
     implementation "com.teamabnormals:woodworks:${project.mc_version}-${project.woodworks}"
 
@@ -52,13 +62,6 @@ dependencies {
 
     implementation "maven.modrinth:vanillabackport:${project.vanillabackport}"
     implementation "maven.modrinth:platform:${project.platform}"
-}
-
-subsystems {
-    parchment {
-        minecraftVersion = "${project.mc_version}"
-        mappingsVersion = "${project.parchment}"
-    }
 }
 
 repositories {

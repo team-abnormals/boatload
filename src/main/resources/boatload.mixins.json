@@ -7,13 +7,13 @@
   "mixins": [
     "AbstractMinecartMixin",
     "BoatMixin",
+    "BoatRecipeMixin",
     "ChestBoatMixin",
     "ContainerEntityMixin",
     "EntityMixin",
     "EntityTypeMixin",
     "InvWrapperMixin",
     "ItemStackMixin",
-    "ShapelessRecipeMixin",
     "VehicleEntityMixin"
   ],
   "client": [

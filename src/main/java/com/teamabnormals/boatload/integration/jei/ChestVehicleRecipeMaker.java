@@ -1,5 +1,6 @@
 package com.teamabnormals.boatload.integration.jei;
 
+import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.common.ChestVehicleRecipe;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
@@ -31,7 +32,7 @@ public final class ChestVehicleRecipeMaker {
 	public static List<RecipeHolder<CraftingRecipe>> createRecipes() {
 		List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
 		if (BoatloadConfig.COMMON.variantChestVehicles.get()) {
-			addRecipes(recipes, Ingredient.of(BoatloadItemTags.BASE_CHESTS_ALLOWED_IN_VEHICLES), false);
+			addRecipes(recipes, Ingredient.of(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES), false);
 		}
 		if (BoatloadConfig.COMMON.additionalChestVehicles.get()) {
 			addRecipes(recipes, Ingredient.of(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES), true);

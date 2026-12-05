@@ -3,6 +3,7 @@ package com.teamabnormals.boatload.core.other.util;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
+import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
@@ -50,7 +51,7 @@ public class BoatloadChestUtil {
 			return;
 
 		ItemStack stack = ((IDataManager) boat).getValue(BoatloadTrackedData.CHEST);
-		if (stack.is(BoatloadItemTags.BASE_CHESTS_ALLOWED_IN_VEHICLES) && !BoatloadConfig.COMMON.variantChestVehicles.get())
+		if (stack.is(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES) && !BoatloadConfig.COMMON.variantChestVehicles.get())
 			stack = new ItemStack(Items.CHEST);
 
 		if (stack.is(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES) && !BoatloadConfig.COMMON.additionalChestVehicles.get())

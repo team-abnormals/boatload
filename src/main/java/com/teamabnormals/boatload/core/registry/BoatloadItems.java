@@ -108,13 +108,19 @@ public class BoatloadItems {
 			ItemStack chestMinecart = new ItemStack(Items.CHEST_MINECART);
 			ItemStack enderChestMinecart = chestMinecart.copy();
 			enderChestMinecart.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
-			event.insertAfter(chestMinecart, enderChestMinecart, TabVisibility.PARENT_AND_SEARCH_TABS);
+			try {
+				event.insertAfter(chestMinecart, enderChestMinecart, TabVisibility.PARENT_AND_SEARCH_TABS);
+			} catch (IllegalArgumentException ignored) {
+			}
 
 			for (BoatloadBoatType type : BoatloadBoatType.values()) {
 				ItemStack chestBoat = new ItemStack(type.chestBoat().get());
 				ItemStack enderChestBoat = chestBoat.copy();
 				enderChestBoat.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
-				event.insertAfter(chestBoat, enderChestBoat, TabVisibility.PARENT_AND_SEARCH_TABS);
+				try {
+					event.insertAfter(chestBoat, enderChestBoat, TabVisibility.PARENT_AND_SEARCH_TABS);
+				} catch (IllegalArgumentException ignored) {
+				}
 			}
 		}
 	}

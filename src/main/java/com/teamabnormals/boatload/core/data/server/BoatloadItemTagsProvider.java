@@ -11,7 +11,6 @@ import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.concurrent.CompletableFuture;
@@ -33,7 +32,7 @@ public class BoatloadItemTagsProvider extends ItemTagsProvider {
 		this.tag(BoatloadItemTags.COPPER_CHESTS);
 		this.tag(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BoatloadItemTags.COPPER_CHESTS);
 		this.tag(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES).add(Items.ENDER_CHEST);
-		this.tag(BoatloadItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BoatloadItemTags.BASE_CHESTS_ALLOWED_IN_VEHICLES).addTag(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES);
+		this.tag(BoatloadItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES);
 		this.tag(BoatloadItemTags.VEHICLES_WITH_CHESTS).addTag(ItemTags.CHEST_BOATS).add(Items.CHEST_MINECART);
 
 		BoatloadUtil.getFurnaceBoats().forEach(boat -> this.tag(BlueprintItemTags.FURNACE_BOATS).add(boat));

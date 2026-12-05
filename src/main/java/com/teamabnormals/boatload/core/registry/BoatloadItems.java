@@ -108,24 +108,34 @@ public class BoatloadItems {
 			ItemStack chestMinecart = new ItemStack(Items.CHEST_MINECART);
 			ItemStack enderChestMinecart = chestMinecart.copy();
 			enderChestMinecart.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
-			try {
-				event.insertAfter(chestMinecart, enderChestMinecart, TabVisibility.PARENT_AND_SEARCH_TABS);
-			} catch (IllegalArgumentException ignored) {
-			}
+			tryInsertAfter(event, chestMinecart, enderChestMinecart, TabVisibility.PARENT_AND_SEARCH_TABS);
 
 			for (BoatloadBoatType type : BoatloadBoatType.values()) {
 				ItemStack chestBoat = new ItemStack(type.chestBoat().get());
 				ItemStack enderChestBoat = chestBoat.copy();
 				enderChestBoat.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));
-				try {
-					event.insertAfter(chestBoat, enderChestBoat, TabVisibility.PARENT_AND_SEARCH_TABS);
-				} catch (IllegalArgumentException ignored) {
-				}
+				tryInsertAfter(event, chestBoat, enderChestBoat, TabVisibility.PARENT_AND_SEARCH_TABS);
 			}
 		}
 	}
 
 	private static void removeItems(BuildCreativeModeTabContentsEvent event, ItemLike... items) {
 		Arrays.stream(items).forEach(item -> event.remove(new ItemStack(item), TabVisibility.PARENT_AND_SEARCH_TABS));
+	}
+
+	public static void tryInsertAfter(BuildCreativeModeTabContentsEvent event, ItemStack existingEntry, ItemStack newEntry, TabVisibility visibility) {
+		if (visibility == TabVisibility.PARENT_TAB_ONLY || visibility == TabVisibility.PARENT_AND_SEARCH_TABS) {
+			if (!event.getParentEntries().contains(existingEntry) || event.getParentEntries().contains(newEntry)) {
+				return;
+			}
+		}
+
+		if (visibility == TabVisibility.SEARCH_TAB_ONLY || visibility == TabVisibility.PARENT_AND_SEARCH_TABS) {
+			if (!event.getSearchEntries().contains(existingEntry) || event.getSearchEntries().contains(newEntry)) {
+				return;
+			}
+		}
+
+		event.insertAfter(existingEntry, newEntry, visibility);
 	}
 }

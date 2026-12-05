@@ -1,9 +1,5 @@
 {
-  "remove": [
-    "#c:chests/trapped"
-  ],
   "values": [
-    "#c:chests/wooden",
     "#minecraft:copper_chests"
   ]
 }

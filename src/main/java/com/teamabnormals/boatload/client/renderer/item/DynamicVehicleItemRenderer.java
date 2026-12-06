@@ -14,7 +14,9 @@ import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.*;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockElement;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -39,13 +41,12 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.SimpleModelState;
 import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
-import org.joml.Vector3f;
 
 import java.util.*;
 
 @EventBusSubscriber(modid = Boatload.MOD_ID, value = Dist.CLIENT)
 public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer implements IClientItemExtensions {
-	private static final Map<ResourceLocation, BakedModel> OVERLAY_CACHE = new HashMap<>();
+	private static final Map<ResourceLocation, List<BakedQuad>> OVERLAY_CACHE = new HashMap<>();
 	public static final DynamicVehicleItemRenderer INSTANCE = new DynamicVehicleItemRenderer();
 
 	public DynamicVehicleItemRenderer() {
@@ -64,41 +65,44 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		ResourceLocation vehicleLocation = stack.getItemHolder().getKey().location();
 		WrappedGeneratedItemModel model = (WrappedGeneratedItemModel) modelManager.getModel(ModelResourceLocation.inventory(vehicleLocation));
 		itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, model.getOriginal());
-
-		if (stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.CLIENT.displayChestVariantOverlay.get()) {
-			ItemStackWrapper chest = stack.get(BoatloadDataComponents.CHEST);
-			if (chest != null && !chest.getItem().isEmpty()) {
-				TextureAtlasSprite sprite = getChestSprite(modelManager, getFolderForItem(stack), chest.getItem());
-				renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite);
-			}
-
-			poseStack.popPose();
-			return;
-		}
-
-		if (stack.is(BlueprintItemTags.FURNACE_BOATS) || getItemPath(stack).contains("_minecart")) {
-			poseStack.popPose();
-			return;
-		}
+		boolean isChestVehicle = stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.CLIENT.displayChestVariantOverlay.get();
 
 		ItemStackWrapper cushion = stack.get(BoatloadDataComponents.CUSHION);
-		if (cushion != null && !cushion.getItem().isEmpty() && BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
-			BoatloadCushionUtil.getVehicleCushion(cushion.getItem()).map(c -> getCushionSprite(modelManager, stack, c))
-					.ifPresent(sprite -> renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite));
+		if (!isChestVehicle && cushion != null && !cushion.getItem().isEmpty() && BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
+			Optional<TextureAtlasSprite> sprite = BoatloadCushionUtil.getVehicleCushion(cushion.getItem()).map(c -> getCushionSprite(modelManager, stack, c));
+			sprite.ifPresent(value -> renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, value, model.getOriginal()));
+		}
+
+		ItemStackWrapper banner = stack.get(BoatloadDataComponents.BANNER);
+		if (banner != null && !banner.getItem().isEmpty() && BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
+			ResourceLocation location = Boatload.location("item/boat_banner/" + getPrefixForOverlay(stack));
+			TextureAtlasSprite sprite = getSprite(modelManager, location);
+			TextureAtlasSprite overlaySprite = getSprite(modelManager, location.withSuffix("_overlay"));
+			renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite, model.getOriginal());
+			renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, overlaySprite, model.getOriginal());
+		}
+
+		if (isChestVehicle) {
+			ItemStackWrapper chest = stack.get(BoatloadDataComponents.CHEST);
+			ItemStack chestStack = chest == null || chest.getItem().isEmpty() ? new ItemStack(Items.CHEST) : chest.getItem();
+			TextureAtlasSprite sprite = getChestSprite(modelManager, getFolderForItem(stack), chestStack);
+			renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite, model.getOriginal());
+		}
+
+		if (stack.is(BlueprintItemTags.FURNACE_BOATS)) {
+			TextureAtlasSprite sprite = getChestSprite(modelManager, getFolderForItem(stack), new ItemStack(Items.FURNACE));
+			renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite, model.getOriginal());
 		}
 
 		poseStack.popPose();
 	}
 
-	private void renderOverlay(ItemRenderer itemRenderer, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, ItemStack stack, TextureAtlasSprite sprite) {
+	private void renderOverlay(ItemRenderer itemRenderer, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, ItemStack stack, TextureAtlasSprite sprite, BakedModel original) {
 		if (sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
 			return;
 		}
-
-		poseStack.pushPose();
-		poseStack.scale(-1.0F, 1.0F, -1.0F);
-		itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, createOverlayModel(sprite));
-		poseStack.popPose();
+		BakedModel overlayModel = createOverlayModel(sprite, original);
+		itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, overlayModel);
 	}
 
 	private TextureAtlasSprite getSprite(ModelManager manager, ResourceLocation location) {
@@ -119,6 +123,11 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 			sprite = getSprite(manager, location);
 		}
 
+		if (sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
+			location = Boatload.location("item/" + folder + "chest");
+			sprite = getSprite(manager, location);
+		}
+
 		return sprite;
 	}
 
@@ -129,15 +138,18 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		return "chest_boat/";
 	}
 
-	private TextureAtlasSprite getCushionSprite(ModelManager manager, ItemStack stack, VehicleCushion cushion) {
+	private static String getPrefixForOverlay(ItemStack stack) {
 		boolean minecart = stack.is(Items.MINECART);
 		boolean large = stack.is(BlueprintItemTags.LARGE_BOATS);
-		String type = minecart ? "minecart_" : large ? "large_boat_" : "boat_";
+		String type = minecart ? "minecart" : large ? "large_boat" : "boat";
 		if (getItemPath(stack).contains("_raft")) {
 			type = type.replace("boat", "raft").replace("large", "wide");
 		}
+		return type;
+	}
 
-		ResourceLocation location = Boatload.location("item/vehicle_cushion/" + type + cushion.name());
+	private TextureAtlasSprite getCushionSprite(ModelManager manager, ItemStack stack, VehicleCushion cushion) {
+		ResourceLocation location = Boatload.location("item/vehicle_cushion/" + getPrefixForOverlay(stack) + "_" + cushion.name());
 		return getSprite(manager, location);
 	}
 
@@ -161,6 +173,7 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 
 	@SubscribeEvent
 	public static void onModelBake(ModelEvent.ModifyBakingResult event) {
+		OVERLAY_CACHE.clear();
 		for (Item item : collectVehicles()) {
 			wrapModel(event, item);
 		}
@@ -177,20 +190,18 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		}).toList();
 	}
 
-	private static BakedModel createOverlayModel(TextureAtlasSprite sprite) {
-		return OVERLAY_CACHE.computeIfAbsent(sprite.contents().name(), location -> bakeGeneratedModel(sprite));
+	private static List<BakedQuad> bakeGeneratedOverlay(TextureAtlasSprite sprite) {
+		List<BlockElement> elements = UnbakedGeometryHelper.createUnbakedItemElements(1, sprite);
+		return List.copyOf(UnbakedGeometryHelper.bakeElements(elements, material -> sprite, new SimpleModelState(Transformation.identity())));
 	}
 
-	private static BakedModel bakeGeneratedModel(TextureAtlasSprite sprite) {
-		List<BlockElement> elements = List.of(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), Map.of(Direction.SOUTH, new BlockElementFace(null, 0, "layer1", new BlockFaceUV(new float[]{0F, 0F, 16F, 16F}, 0)), Direction.NORTH, new BlockElementFace(null, 0, "layer1", new BlockFaceUV(new float[]{16F, 0F, 0F, 16F}, 0))), null, true));
-		List<BakedQuad> quads = UnbakedGeometryHelper.bakeElements(elements, material -> sprite, new SimpleModelState(Transformation.identity()));
+	private static BakedModel createOverlayModel(TextureAtlasSprite sprite, BakedModel original) {
+		List<BakedQuad> quads = OVERLAY_CACHE.computeIfAbsent(sprite.contents().name(), location -> bakeGeneratedOverlay(sprite));
 		Map<Direction, List<BakedQuad>> culledFaces = new EnumMap<>(Direction.class);
-
 		for (Direction direction : Direction.values()) {
 			culledFaces.put(direction, List.of());
 		}
-
-		return new SimpleBakedModel(quads, culledFaces, false, false, false, sprite, ItemTransforms.NO_TRANSFORMS, ItemOverrides.EMPTY);
+		return new SimpleBakedModel(quads, culledFaces, false, false, false, sprite, original.getTransforms(), ItemOverrides.EMPTY);
 	}
 
 	private static void wrapModel(ModelEvent.ModifyBakingResult event, Item item) {

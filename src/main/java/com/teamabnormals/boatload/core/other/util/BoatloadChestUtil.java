@@ -65,9 +65,15 @@ public class BoatloadChestUtil {
 			BlockState state = block.getBlock().defaultBlockState();
 			if (state.getRenderShape() != RenderShape.INVISIBLE) {
 				poseStack.pushPose();
-				float f = 12.0F / 14.0F;
+				float f = stack.is(Items.BARREL) ? 13.0F / 16.0F : 12.0F / 14.0F;
 				poseStack.scale(f, f, f);
 				poseStack.translate(0.5D, (boat.getVariant().isRaft() ? 2.45D : -3.5D) / 16.0F, 1.0D + f * 0.1D - 0.00238D);
+				if (stack.is(Items.BARREL)) {
+					poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+					poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
+					poseStack.translate(-0.0075D, -1.0D, 1.0D);
+				}
+
 				poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
 				Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
 				poseStack.popPose();

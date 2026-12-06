@@ -30,7 +30,7 @@ public class BoatloadItemTagsProvider extends ItemTagsProvider {
 		this.tag(ItemTags.CHEST_BOATS).add(CRIMSON_CHEST_BOAT.get(), WARPED_CHEST_BOAT.get());
 
 		this.tag(BoatloadItemTags.COPPER_CHESTS);
-		this.tag(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BoatloadItemTags.COPPER_CHESTS);
+		this.tag(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BoatloadItemTags.COPPER_CHESTS).add(Items.BARREL);
 		this.tag(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES).add(Items.ENDER_CHEST);
 		this.tag(BoatloadItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES).addTag(BoatloadItemTags.ADDITIONAL_CHESTS_ALLOWED_IN_VEHICLES);
 		this.tag(BoatloadItemTags.VEHICLES_WITH_CHESTS).addTag(ItemTags.CHEST_BOATS).add(Items.CHEST_MINECART);

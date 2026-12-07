@@ -12,6 +12,7 @@ public class BoatloadConfig {
 		public final BooleanValue furnaceBoats;
 		@ConfigKey("large_boats")
 		public final BooleanValue largeBoats;
+		public final BooleanValue boatFallDamage;
 
 		public final BooleanValue bannerBoats;
 		public final BooleanValue bannerDropsWhenBroken;
@@ -30,6 +31,7 @@ public class BoatloadConfig {
 			builder.push("boats");
 			this.furnaceBoats = builder.define("Furnace boats", true);
 			this.largeBoats = builder.define("Large boats", true);
+			this.boatFallDamage = builder.define("If rarely, when boats fall, they break into planks and sticks (vanilla feature, removed in 1.21.1)", false);
 			builder.push("banners");
 			this.bannerBoats = builder.comment("If banners can be put on boats by right-clicking to look like a sail").define("Banner boats", true);
 			this.bannerDropsWhenBroken = builder.comment("If a boat will drop its equipped banner when broken", "If false, the boat will retain the banner as an item and have it the next time it is placed").define("Boat banners drop when broken", false);

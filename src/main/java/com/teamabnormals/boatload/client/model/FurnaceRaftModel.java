@@ -29,7 +29,7 @@ public class FurnaceRaftModel extends RaftModel {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
 		RaftModel.createChildren(root);
-		root.addOrReplaceChild("furnace", CubeListBuilder.create().texOffs(0, 59).addBox(0.0F, 0.0F, 0.0F, 12.0F, 12.0F, 12.0F), PartPose.offsetAndRotation(-2.0F, -14.0F, -6.0F, 0.0F, (-(float) Math.PI / 2F), 0.0F));
+		root.addOrReplaceChild("furnace", CubeListBuilder.create().texOffs(0, 59).addBox(0.0F, 0.0F, 0.0F, 12.0F, 12.0F, 12.0F), PartPose.offsetAndRotation(-2.0F, -14.1F, -6.0F, 0.0F, (-(float) Math.PI / 2F), 0.0F));
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 }

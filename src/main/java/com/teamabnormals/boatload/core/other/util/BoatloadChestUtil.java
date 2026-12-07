@@ -34,6 +34,7 @@ public class BoatloadChestUtil {
 		ItemStack stack = ((IDataManager) vehicle).getValue(BoatloadTrackedData.CHEST);
 		return stack.is(Items.ENDER_CHEST) && BoatloadConfig.COMMON.additionalChestVehicles.get();
 	}
+
 	public static OptionalInt openEnderChest(Player player) {
 		return player.openMenu(new SimpleMenuProvider((i, inventory, p) -> ChestMenu.threeRows(i, inventory, p.getEnderChestInventory()), ENDER_CHEST_TITLE));
 	}
@@ -63,21 +64,26 @@ public class BoatloadChestUtil {
 
 		if (stack.getItem() instanceof BlockItem block) {
 			BlockState state = block.getBlock().defaultBlockState();
-			if (state.getRenderShape() != RenderShape.INVISIBLE) {
-				poseStack.pushPose();
-				float f = stack.is(Items.BARREL) ? 13.0F / 16.0F : 12.0F / 14.0F;
-				poseStack.scale(f, f, f);
-				poseStack.translate(0.5D, (boat.getVariant().isRaft() ? 2.45D : -3.5D) / 16.0F, 1.0D + f * 0.1D - 0.00238D);
-				if (stack.is(Items.BARREL)) {
-					poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-					poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
-					poseStack.translate(-0.0075D, -1.0D, 1.0D);
-				}
+			if (state.getRenderShape() == RenderShape.INVISIBLE)
+				return;
 
-				poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
-				Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
-				poseStack.popPose();
+			boolean barrel = stack.is(Items.BARREL);
+			boolean raft = boat.getVariant().isRaft();
+			float scale = 12.0F / (barrel ? 16.0F : 14.0F);
+
+			poseStack.pushPose();
+			poseStack.scale(scale, scale, scale);
+			poseStack.translate(0.5D, (raft ? 2.45D : -3.5D) / 16.0F, 1.0D + scale * 0.1D - 0.00238D);
+
+			if (barrel) {
+				poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+				poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
+				poseStack.translate(0.095D, -1.0D, raft ? 1.021875D : 0.96875);
 			}
+
+			poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+			Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+			poseStack.popPose();
 		}
 	}
 }

@@ -138,4 +138,13 @@ public class BoatloadItems {
 
 		event.insertAfter(existingEntry, newEntry, visibility);
 	}
+
+	public static void addItemsAfter(BuildCreativeModeTabContentsEvent event, ItemLike after, ItemLike... items) {
+		ItemStack currentAfter = new ItemStack(after);
+		for (ItemLike item : items) {
+			ItemStack itemStack = new ItemStack(item);
+			tryInsertAfter(event, currentAfter, itemStack, TabVisibility.PARENT_AND_SEARCH_TABS);
+			currentAfter = itemStack;
+		}
+	}
 }

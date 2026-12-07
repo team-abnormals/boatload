@@ -1,7 +1,7 @@
 package com.teamabnormals.boatload.core.registry;
 
-import com.teamabnormals.boatload.common.ChestVehicleRecipe;
-import com.teamabnormals.boatload.common.VehicleDecorationRecipe;
+import com.teamabnormals.boatload.common.recipe.ChestVehicleRecipe;
+import com.teamabnormals.boatload.common.recipe.VehicleDecorationRecipe;
 import com.teamabnormals.boatload.core.Boatload;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.RecipeSerializer;

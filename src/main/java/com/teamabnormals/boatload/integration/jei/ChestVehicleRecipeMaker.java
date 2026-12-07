@@ -1,7 +1,7 @@
 package com.teamabnormals.boatload.integration.jei;
 
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
-import com.teamabnormals.boatload.common.ChestVehicleRecipe;
+import com.teamabnormals.boatload.common.recipe.ChestVehicleRecipe;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;

@@ -1,5 +1,5 @@
 
-package com.teamabnormals.boatload.common;
+package com.teamabnormals.boatload.common.recipe;
 
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.core.BoatloadConfig;

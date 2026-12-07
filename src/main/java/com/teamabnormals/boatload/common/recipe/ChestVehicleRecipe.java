@@ -1,4 +1,4 @@
-package com.teamabnormals.boatload.common;
+package com.teamabnormals.boatload.common.recipe;
 
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;

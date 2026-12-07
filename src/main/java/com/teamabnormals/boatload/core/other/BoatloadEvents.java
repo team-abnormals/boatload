@@ -1,31 +1,43 @@
 package com.teamabnormals.boatload.core.other;
 
+import com.teamabnormals.blueprint.client.renderer.HasBlueprintBoatType;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
+import com.teamabnormals.blueprint.core.registry.BlueprintEntityTypes;
+import com.teamabnormals.boatload.common.entity.vehicle.FurnaceBoat;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadDataMaps.VehicleCushion;
 import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadTextUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
+import com.teamabnormals.boatload.core.registry.BoatloadEntityTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.ChestBoat;
-import net.minecraft.world.entity.vehicle.MinecartChest;
-import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.entity.vehicle.*;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -50,6 +62,90 @@ public class BoatloadEvents {
 
 		if (event.getTarget() instanceof VehicleEntity vehicle) {
 			IDataManager data = (IDataManager) vehicle;
+
+			if (stack.is(BoatloadItemTags.ALL_CHESTS_ALLOWED_IN_VEHICLES) || stack.is(Items.FURNACE)) {
+				SoundEvent sound = null;
+				if (stack.getItem() instanceof BlockItem blockItem) {
+					Block block = blockItem.getBlock();
+					SoundType soundType = block.getSoundType(block.defaultBlockState(), level, event.getTarget().blockPosition(), event.getTarget());
+					sound = soundType.getPlaceSound();
+				}
+
+				if (vehicle instanceof Minecart) {
+				} else if (vehicle instanceof Boat boat) {
+					BoatloadBoatType boatType = BoatloadBoatType.getTypeFromBoat(boat);
+					if (boatType != null && boat.getDropItem() == boatType.boat().get()) {
+						Boat newBoat = null;
+
+						if (stack.is(Items.FURNACE)) {
+							newBoat = BoatloadEntityTypes.FURNACE_BOAT.get().create(level);
+						} else if (boat.getType() == EntityType.BOAT) {
+							newBoat = EntityType.CHEST_BOAT.create(level);
+						} else if (boat instanceof HasBlueprintBoatType) {
+							newBoat = BlueprintEntityTypes.CHEST_BOAT.get().create(level);
+						}
+
+						if (newBoat != null) {
+							ItemStack copyStack = stack.copy();
+							copyStack.setCount(1);
+							stack.consume(1, player);
+							data.setValue(BoatloadTrackedData.CHEST, copyStack);
+
+							BoatloadUtil.convertBoat(boat, newBoat);
+
+							if (sound != null) {
+								level.playSound(null, newBoat, sound, SoundSource.PLAYERS, 1.0F, 0.8F);
+							}
+
+							event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+							event.setCanceled(true);
+						}
+					}
+				}
+			} else if ((stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.AXES)) && player.isSecondaryUseActive()) {
+				SoundEvent sound = null;
+				ItemStack dropStack = !data.getValue(BoatloadTrackedData.CHEST).isEmpty() ? data.getValue(BoatloadTrackedData.CHEST).copy() : new ItemStack(Items.FURNACE);
+				if (dropStack.getItem() instanceof BlockItem blockItem) {
+					BlockState block = blockItem.getBlock().defaultBlockState();
+					if (!((block.is(BlockTags.MINEABLE_WITH_PICKAXE) && stack.is(ItemTags.PICKAXES)) || (block.is(BlockTags.MINEABLE_WITH_AXE) && stack.is(ItemTags.AXES)))) {
+						return;
+					}
+					SoundType soundType = block.getSoundType(level, event.getTarget().blockPosition(), event.getTarget());
+					sound = soundType.getPlaceSound();
+				}
+
+				if (vehicle instanceof Minecart) {
+				} else if (vehicle instanceof Boat boat) {
+					BoatloadBoatType boatType = BoatloadBoatType.getTypeFromBoat(boat);
+					if (boatType != null && boat.getDropItem() == boatType.chestBoat().get() || boat.getDropItem() == boatType.furnaceBoat().get()) {
+						Boat newBoat = null;
+
+						if (boat instanceof HasBlueprintBoatType) {
+							newBoat = BlueprintEntityTypes.BOAT.get().create(level);
+						} else {
+							newBoat = EntityType.BOAT.create(level);
+						}
+
+						if (newBoat != null) {
+							stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+
+							if (boat instanceof Container container && level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+								Containers.dropItemStack(level, boat.getX(), boat.getY(), boat.getZ(), boat instanceof FurnaceBoat ? new ItemStack(Items.FURNACE) : dropStack);
+								Containers.dropContents(level, boat, container);
+							}
+							data.setValue(BoatloadTrackedData.CHEST, ItemStack.EMPTY);
+							BoatloadUtil.convertBoat(boat, newBoat);
+
+							if (sound != null) {
+								level.playSound(null, newBoat, sound, SoundSource.PLAYERS, 1.0F, 0.8F);
+							}
+
+							event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+							event.setCanceled(true);
+						}
+					}
+				}
+			}
 
 			if (vehicle instanceof Boat boat && BoatloadConfig.COMMON.bannerBoats.get()) {
 				ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);

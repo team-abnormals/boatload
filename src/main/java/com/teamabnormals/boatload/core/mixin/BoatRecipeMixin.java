@@ -39,7 +39,7 @@ public class BoatRecipeMixin {
 		if (result.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.COMMON.variantChestVehicles.get()) {
 			for (int i = 0; i < input.size(); i++) {
 				ItemStack inputStack = input.getItem(i);
-				if (inputStack.is(BoatloadItemTags.CHESTS_ALLOWED_IN_VEHICLES)) {
+				if (inputStack.is(BoatloadItemTags.ALL_CHESTS_ALLOWED_IN_VEHICLES)) {
 					result.set(BoatloadDataComponents.CHEST, new ItemStackWrapper(inputStack.copy()));
 					cir.setReturnValue(result);
 					return;

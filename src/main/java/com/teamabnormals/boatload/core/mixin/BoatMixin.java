@@ -41,7 +41,7 @@ public abstract class BoatMixin {
 	@Inject(method = "getTypeName", at = @At(value = "RETURN"), cancellable = true)
 	private void getTypeName(CallbackInfoReturnable<Component> cir) {
 		if ((Object) this instanceof IDataManager data) {
-			BoatloadBoatType type = BoatloadBoatType.getTypeFromBoat(this.getDropItem());
+			BoatloadBoatType type = BoatloadBoatType.getTypeFromItem(this.getDropItem());
 			if (type != null && data.getValue(BoatloadTrackedData.CHEST) != null && BoatloadConfig.CLIENT.dynamicChestVehicleItemName.get()) {
 				cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(type.boat().get(), new ItemStackWrapper(data.getValue(BoatloadTrackedData.CHEST))));
 			}

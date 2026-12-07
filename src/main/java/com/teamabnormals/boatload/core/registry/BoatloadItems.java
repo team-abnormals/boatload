@@ -1,20 +1,20 @@
 package com.teamabnormals.boatload.core.registry;
 
-import com.mojang.datafixers.util.Pair;
 import com.teamabnormals.blueprint.core.util.item.CreativeModeTabContentsPopulator;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
+import com.teamabnormals.boatload.core.other.BoatloadEnums;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.helper.BoatloadItemSubRegistryHelper;
 import com.teamabnormals.boatload.integration.vanillabackport.VBBoatTypes;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -57,25 +57,21 @@ public class BoatloadItems {
 	public static DeferredItem<Item> BAMBOO_FURNACE_RAFT = ITEMS.createFurnaceBoat("bamboo_furnace_raft", BoatloadBoatType.BAMBOO);
 	public static DeferredItem<Item> WIDE_BAMBOO_RAFT = ITEMS.createLargeBoat("wide_bamboo_raft", BoatloadBoatType.BAMBOO);
 
-	public static Pair<DeferredItem<Item>, DeferredItem<Item>> CRIMSON_BOATS = ITEMS.createBoatAndChestBoatItem("crimson", Blocks.CRIMSON_PLANKS);
-	public static DeferredItem<Item> CRIMSON_BOAT = CRIMSON_BOATS.getFirst();
-	public static DeferredItem<Item> CRIMSON_CHEST_BOAT = CRIMSON_BOATS.getSecond();
+	public static DeferredItem<Item> CRIMSON_BOAT = ITEMS.createItem("crimson_boat", () -> new BoatItem(false, BoatloadEnums.CRIMSON_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
+	public static DeferredItem<Item> CRIMSON_CHEST_BOAT = ITEMS.createItem("crimson_chest_boat", () -> new BoatItem(true, BoatloadEnums.CRIMSON_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
 	public static DeferredItem<Item> CRIMSON_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.CRIMSON);
 	public static DeferredItem<Item> LARGE_CRIMSON_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.CRIMSON);
 
-	public static Pair<DeferredItem<Item>, DeferredItem<Item>> WARPED_BOATS = ITEMS.createBoatAndChestBoatItem("warped", Blocks.WARPED_PLANKS);
-	public static DeferredItem<Item> WARPED_BOAT = WARPED_BOATS.getFirst();
-	public static DeferredItem<Item> WARPED_CHEST_BOAT = WARPED_BOATS.getSecond();
+	public static DeferredItem<Item> WARPED_BOAT = ITEMS.createItem("warped_boat", () -> new BoatItem(false, BoatloadEnums.WARPED_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
+	public static DeferredItem<Item> WARPED_CHEST_BOAT = ITEMS.createItem("warped_chest_boat", () -> new BoatItem(true, BoatloadEnums.WARPED_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
 	public static DeferredItem<Item> WARPED_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.WARPED);
 	public static DeferredItem<Item> LARGE_WARPED_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.WARPED);
 
-	public static final boolean VANILLA_BACKPORT = BoatloadUtil.hasVanillaBackport();
+	public static final DeferredItem<Item> PALE_OAK_FURNACE_BOAT = ITEMS.createItem("pale_oak_furnace_boat", BoatloadUtil.hasVanillaBackport() ? VBBoatTypes.PALE_OAK_FURNACE_BOAT : () -> new Item(new Item.Properties()));
+	public static final DeferredItem<Item> LARGE_PALE_OAK_BOAT = ITEMS.createItem("large_pale_oak_boat", BoatloadUtil.hasVanillaBackport() ? VBBoatTypes.LARGE_PALE_OAK_BOAT : () -> new Item(new Item.Properties()));
 
-	public static final DeferredItem<Item> PALE_OAK_FURNACE_BOAT = ITEMS.createItem("pale_oak_furnace_boat", VANILLA_BACKPORT ? VBBoatTypes.PALE_OAK_FURNACE_BOAT : () -> new Item(new Item.Properties()));
-	public static final DeferredItem<Item> LARGE_PALE_OAK_BOAT = ITEMS.createItem("large_pale_oak_boat", VANILLA_BACKPORT ? VBBoatTypes.LARGE_PALE_OAK_BOAT : () -> new Item(new Item.Properties()));
-
-	public static final DeferredItem<Item> POPLAR_FURNACE_BOAT = ITEMS.createItem("poplar_furnace_boat", VANILLA_BACKPORT ? VBBoatTypes.POPLAR_FURNACE_BOAT : () -> new Item(new Item.Properties()));
-	public static final DeferredItem<Item> LARGE_POPLAR_BOAT = ITEMS.createItem("large_poplar_boat", VANILLA_BACKPORT ? VBBoatTypes.LARGE_POPLAR_BOAT : () -> new Item(new Item.Properties()));
+	public static final DeferredItem<Item> POPLAR_FURNACE_BOAT = ITEMS.createItem("poplar_furnace_boat", BoatloadUtil.hasVanillaBackport() ? VBBoatTypes.POPLAR_FURNACE_BOAT : () -> new Item(new Item.Properties()));
+	public static final DeferredItem<Item> LARGE_POPLAR_BOAT = ITEMS.createItem("large_poplar_boat", BoatloadUtil.hasVanillaBackport() ? VBBoatTypes.LARGE_POPLAR_BOAT : () -> new Item(new Item.Properties()));
 
 	public static void setupTabEditors() {
 		CreativeModeTabContentsPopulator.mod(Boatload.MOD_ID)

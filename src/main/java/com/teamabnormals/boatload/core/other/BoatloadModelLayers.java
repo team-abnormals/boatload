@@ -20,10 +20,6 @@ import net.neoforged.neoforge.client.event.RegisterMaterialAtlasesEvent;
 @EventBusSubscriber(modid = Boatload.MOD_ID, value = Dist.CLIENT)
 public class BoatloadModelLayers {
 
-	public static ModelLayerLocation createBoatModelName(BoatloadBoatType boatType) {
-		return register("boat/" + boatType.registryName().getPath(), "main");
-	}
-
 	public static ModelLayerLocation createFurnaceBoatModelName(BoatloadBoatType boatType) {
 		return register("furnace_boat/" + boatType.registryName().getPath(), "main");
 	}
@@ -39,7 +35,6 @@ public class BoatloadModelLayers {
 	@SubscribeEvent
 	public static void registerLayerDefinitions(RegisterLayerDefinitions event) {
 		for (BoatloadBoatType boatType : BoatloadBoatType.values()) {
-			event.registerLayerDefinition(createBoatModelName(boatType), BoatModel::createBodyModel);
 			event.registerLayerDefinition(createFurnaceBoatModelName(boatType), boatType.raft() ? FurnaceRaftModel::createBodyModel : FurnaceBoatModel::createBodyModel);
 			event.registerLayerDefinition(createLargeBoatModelName(boatType), boatType.raft() ? WideRaftModel::createBodyModel : LargeBoatModel::createBodyModel);
 		}

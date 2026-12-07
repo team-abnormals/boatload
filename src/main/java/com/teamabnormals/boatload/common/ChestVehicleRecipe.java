@@ -31,7 +31,7 @@ public class ChestVehicleRecipe extends CustomRecipe {
 			return false;
 
 		ItemStack vehicle = input.getItem(1 - chestSlot);
-		return BoatloadBoatType.getTypeFromBoat(vehicle.getItem()) != null || vehicle.is(Items.MINECART);
+		return BoatloadBoatType.getTypeFromItem(vehicle.getItem()) != null || vehicle.is(Items.MINECART);
 	}
 
 	@Override
@@ -41,7 +41,7 @@ public class ChestVehicleRecipe extends CustomRecipe {
 			return ItemStack.EMPTY;
 
 		ItemStack vehicle = input.getItem(1 - chestSlot);
-		ItemStack result = new ItemStack(vehicle.is(Items.MINECART) ? Items.CHEST_MINECART : BoatloadBoatType.getTypeFromBoat(vehicle.getItem()).chestBoat().get());
+		ItemStack result = new ItemStack(vehicle.is(Items.MINECART) ? Items.CHEST_MINECART : BoatloadBoatType.getTypeFromItem(vehicle.getItem()).chestBoat().get());
 		result.set(BoatloadDataComponents.CHEST, new ItemStackWrapper(input.getItem(chestSlot).copy()));
 		return result;
 	}

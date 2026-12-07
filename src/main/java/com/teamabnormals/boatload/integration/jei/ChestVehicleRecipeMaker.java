@@ -27,7 +27,7 @@ import net.minecraft.world.level.ItemLike;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class ChestVehicleRecipeMaker {
+public class ChestVehicleRecipeMaker {
 
 	public static List<RecipeHolder<CraftingRecipe>> createRecipes() {
 		List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();

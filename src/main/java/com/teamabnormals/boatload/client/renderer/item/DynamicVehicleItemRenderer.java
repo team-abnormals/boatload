@@ -11,6 +11,7 @@ import com.teamabnormals.boatload.core.other.BoatloadDataMaps.VehicleCushion;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
+import com.teamabnormals.boatload.core.registry.BoatloadItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -70,7 +71,9 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 				TextureAtlasSprite sprite = getChestSprite(modelManager, getFolderForItem(stack), chest.getItem());
 				renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite, model.getOriginal());
 			}
-		} else if (!stack.is(BlueprintItemTags.FURNACE_BOATS) && !getItemPath(stack).contains("_minecart")) {
+		}
+
+		if (isRaftWithCushionOverlay(stack) || (!stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && !stack.is(BlueprintItemTags.FURNACE_BOATS) && !getItemPath(stack).contains("_minecart"))) {
 			ItemStackWrapper cushion = stack.get(BoatloadDataComponents.CUSHION);
 			if (cushion != null && !cushion.getItem().isEmpty() && BoatloadConfig.CLIENT.displayCushionOverlay.get()) {
 				Optional<TextureAtlasSprite> sprite = BoatloadCushionUtil.getVehicleCushion(cushion.getItem()).map(c -> getCushionSprite(modelManager, stack, c));
@@ -80,7 +83,7 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 
 		ItemStackWrapper banner = stack.get(BoatloadDataComponents.BANNER);
 		if (banner != null && !banner.getItem().isEmpty() && BoatloadConfig.CLIENT.displayBannerOverlay.get()) {
-			ResourceLocation location = Boatload.location("item/boat_banner/" + getPrefixForOverlay(stack));
+			ResourceLocation location = Boatload.location("item/boat_banner/" + getPrefixForOverlay(stack, false));
 			TextureAtlasSprite sprite = getSprite(modelManager, location);
 			TextureAtlasSprite overlaySprite = getSprite(modelManager, location.withSuffix("_overlay"));
 			BannerItem bannerItem = (BannerItem) banner.getItem().getItem();
@@ -131,10 +134,11 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		return "chest_boat/";
 	}
 
-	private static String getPrefixForOverlay(ItemStack stack) {
+	private static String getPrefixForOverlay(ItemStack stack, boolean cushion) {
 		boolean minecart = stack.is(Items.MINECART);
 		boolean large = stack.is(BlueprintItemTags.LARGE_BOATS);
-		String type = minecart ? "minecart" : large ? "large_boat" : "boat";
+		boolean cushionRaft = cushion && isRaftWithCushionOverlay(stack);
+		String type = cushionRaft ? "chest_raft" : minecart ? "minecart" : large ? "large_boat" : "boat";
 		if (getItemPath(stack).contains("_raft")) {
 			type = type.replace("boat", "raft").replace("large", "wide");
 		}
@@ -142,8 +146,12 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 	}
 
 	private TextureAtlasSprite getCushionSprite(ModelManager manager, ItemStack stack, VehicleCushion cushion) {
-		ResourceLocation location = Boatload.location("item/vehicle_cushion/" + getPrefixForOverlay(stack) + "_" + cushion.name());
+		ResourceLocation location = Boatload.location("item/vehicle_cushion/" + getPrefixForOverlay(stack, true) + "_" + cushion.name());
 		return getSprite(manager, location);
+	}
+
+	public static boolean isRaftWithCushionOverlay(ItemStack stack) {
+		return stack.is(Items.BAMBOO_CHEST_RAFT) || stack.is(BoatloadItems.BAMBOO_FURNACE_RAFT);
 	}
 
 	public static String getItemPath(ItemStack stack) {

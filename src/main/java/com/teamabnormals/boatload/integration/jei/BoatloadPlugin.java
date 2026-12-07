@@ -6,6 +6,7 @@ import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.integration.jei.ChestVehicleRecipeMaker.ChestVehicleCategoryExtension;
 import com.teamabnormals.boatload.integration.jei.ChestVehicleRecipeMaker.JEIChestVehicleRecipe;
+import com.teamabnormals.boatload.integration.jei.VehicleDecorationRecipeMaker.VehicleDecorationCategoryExtension;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -33,11 +34,13 @@ public class BoatloadPlugin implements IModPlugin {
 	@Override
 	public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
 		registration.getCraftingCategory().addExtension(JEIChestVehicleRecipe.class, new ChestVehicleCategoryExtension());
+		registration.getCraftingCategory().addExtension(ShapelessRecipe.class, new VehicleDecorationCategoryExtension());
 	}
 
 	@Override
 	public void registerRecipes(IRecipeRegistration registration) {
 		registration.addRecipes(RecipeTypes.CRAFTING, ChestVehicleRecipeMaker.createRecipes());
+		registration.addRecipes(RecipeTypes.CRAFTING, VehicleDecorationRecipeMaker.createRecipes());
 	}
 
 	@Override

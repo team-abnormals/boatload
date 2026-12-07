@@ -72,13 +72,23 @@ public record BoatloadBoatType(ResourceLocation registryName, Boat.Type baseType
 
 	@Nullable
 	public static BoatloadBoatType getTypeFromBoat(Boat boatEntity) {
-		return getTypeFromItem(boatEntity.getDropItem());
+		return getTypeFromAnyItem(boatEntity.getDropItem());
 	}
 
 	@Nullable
-	public static BoatloadBoatType getTypeFromItem(Item boat) {
+	public static BoatloadBoatType getTypeFromAnyItem(Item boat) {
 		for (BoatloadBoatType type : values()) {
 			if (boat == type.boat().get() || boat == type.chestBoat().get() || boat == type.furnaceBoat().get() || boat == type.largeBoat().get()) {
+				return type;
+			}
+		}
+		return null;
+	}
+
+	@Nullable
+	public static BoatloadBoatType getTypeFromBoatItem(Item boat) {
+		for (BoatloadBoatType type : values()) {
+			if (boat == type.boat().get()) {
 				return type;
 			}
 		}

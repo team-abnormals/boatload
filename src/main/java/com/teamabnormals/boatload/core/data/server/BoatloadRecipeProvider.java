@@ -3,6 +3,7 @@ package com.teamabnormals.boatload.core.data.server;
 import com.google.common.collect.Maps;
 import com.teamabnormals.blueprint.core.api.conditions.BlueprintAndCondition;
 import com.teamabnormals.blueprint.core.api.conditions.ConfigValueCondition;
+import com.teamabnormals.blueprint.core.data.server.BlueprintRecipeProvider;
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.common.ChestVehicleRecipe;
 import com.teamabnormals.boatload.core.Boatload;
@@ -23,7 +24,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.teamabnormals.boatload.core.BoatloadConfig.COMMON;
 
-public class BoatloadRecipeProvider extends RecipeProvider {
+public class BoatloadRecipeProvider extends BlueprintRecipeProvider {
 	public static final ModLoadedCondition BOATLOADED = new ModLoadedCondition(Boatload.MOD_ID);
 	public static final ModLoadedCondition VANILLA_BACKPORT_LOADED = new ModLoadedCondition("vanillabackport");
 
@@ -31,11 +32,11 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 	public static final ConfigValueCondition LARGE_BOATS_ENABLED = config(COMMON.largeBoats, "large_boats");
 
 	public BoatloadRecipeProvider(PackOutput output, CompletableFuture<Provider> provider) {
-		super(output, provider);
+		super(Boatload.MOD_ID, output, provider);
 	}
 
 	@Override
-	protected void buildRecipes(RecipeOutput output) {
+	public void buildRecipes(RecipeOutput output) {
 		woodenBoat(output, BoatloadItems.CRIMSON_BOAT.get(), Blocks.CRIMSON_PLANKS);
 		woodenBoat(output, BoatloadItems.WARPED_BOAT.get(), Blocks.WARPED_PLANKS);
 		chestBoat(output, BoatloadItems.CRIMSON_CHEST_BOAT.get(), BoatloadItems.CRIMSON_BOAT.get());
@@ -56,10 +57,6 @@ public class BoatloadRecipeProvider extends RecipeProvider {
 		chestBoat(consumer, chestBoat, boat);
 		furnaceBoatBuilder(furnaceBoat, boat).save(consumer.withConditions(new BlueprintAndCondition(BOATLOADED, FURNACE_BOATS_ENABLED)));
 		largeBoatBuilder(largeBoat, boat, planks).save(consumer.withConditions(new BlueprintAndCondition(BOATLOADED, LARGE_BOATS_ENABLED)));
-	}
-
-	public static void chestBoat(RecipeOutput consumer, ItemLike chestBoat, ItemLike boat) {
-		ShapelessRecipeBuilder.shapeless(RecipeCategory.TRANSPORTATION, chestBoat).requires(BlueprintItemTags.CHESTS_ALLOWED_IN_VEHICLES).requires(boat).group("chest_boat").unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
 	}
 
 	public static void furnaceBoat(RecipeOutput consumer, ItemLike furnaceBoat, ItemLike boat) {

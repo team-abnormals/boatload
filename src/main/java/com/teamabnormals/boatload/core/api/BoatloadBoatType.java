@@ -54,7 +54,9 @@ public record BoatloadBoatType(ResourceLocation registryName, Supplier<Item> pla
 	@Nullable
 	public static BoatloadBoatType getTypeFromBoat(Item boat) {
 		for (BoatloadBoatType type : values()) {
-			if (boat == type.boat().get()) return type;
+			if (boat == type.boat().get() || boat == type.chestBoat().get() || boat == type.furnaceBoat().get() || boat == type.largeBoat().get()) {
+				return type;
+			}
 		}
 		return null;
 	}

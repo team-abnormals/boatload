@@ -55,6 +55,7 @@ public class BoatloadConfig {
 	public static class Client {
 		public final BooleanValue boatModelCorners;
 		public final BooleanValue displayBannerInTooltip;
+		public final BooleanValue displayBannerOverlay;
 		public final BooleanValue displayChestNameInTooltip;
 		public final BooleanValue displayChestVariantOverlay;
 		public final BooleanValue dynamicChestVehicleItemName;
@@ -66,7 +67,10 @@ public class BoatloadConfig {
 			builder.push("items");
 			builder.push("boats");
 			this.boatModelCorners = builder.comment("If the model of boats and large boats should have their corners filled in, for a more cubed look (requires restart)").define("Boat model corners", false);
-			this.displayBannerInTooltip = builder.comment("If a boat item with a banner attached will display the banner info in the tooltip").define("Display banner in tooltip", true);
+			builder.push("banners");
+			this.displayBannerInTooltip = builder.comment("If a boat item with a banner will display the banner info in the tooltip").define("Display banner in tooltip", true);
+			this.displayBannerOverlay = builder.comment("If a boat item with a banner will display an overlay of the banner on its item model (may require restart)").define("Display banner overlay", true);
+			builder.pop();
 			builder.pop();
 			builder.push("vehicles").comment("In this context, 'vehicle' refers to both boats and minecarts, not just boats");
 			this.displayVehicleNameTag = builder.comment("If a named vehicle will render a name tag when hovering over the entity", "This occurs in vanilla, but is disabled here because of the vehicle naming feature").define("Display vehicle name tag", false);

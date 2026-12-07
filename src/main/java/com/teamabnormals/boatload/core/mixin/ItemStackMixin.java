@@ -26,11 +26,9 @@ public class ItemStackMixin {
 				if (stack.is(Items.CHEST_MINECART)) {
 					cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(Items.MINECART, chest));
 				} else {
-					for (BoatloadBoatType type : BoatloadBoatType.values()) {
-						if ((Object) this == type.chestBoat().get()) {
-							cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(type.boat().get(), chest));
-							return;
-						}
+					BoatloadBoatType type = BoatloadBoatType.getTypeFromBoat(stack.getItem());
+					if (type != null) {
+						cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(type.boat().get(), chest));
 					}
 				}
 			}

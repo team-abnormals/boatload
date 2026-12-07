@@ -2,9 +2,7 @@ package com.teamabnormals.boatload.core.other.util;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.teamabnormals.blueprint.common.entity.BlueprintBoat;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
-import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
 import net.minecraft.client.Minecraft;
@@ -62,7 +60,7 @@ public class BoatloadBannerUtil {
 				i = 15728880;
 			}
 
-			boolean raft = boat.getVariant() == Boat.Type.BAMBOO || boat instanceof BoatloadBoat boatloadBoat && boatloadBoat.getBoatloadBoatType().raft() || boat instanceof BlueprintBoat blueprintBoat && blueprintBoat.getBoatType().isRaft();
+			boolean raft = boat.getVariant().isRaft();
 			float f3 = boat instanceof LargeBoat ? (raft ? 27.0F : 36.0F) : (raft ? 21.0F : 23.0F);
 			poseStack.pushPose();
 			poseStack.translate(0.5D, (raft ? 2.0F : 3.0F) / 16.0F, f3 / 16.0F);

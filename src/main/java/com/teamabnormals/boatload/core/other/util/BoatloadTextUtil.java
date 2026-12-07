@@ -34,7 +34,7 @@ public class BoatloadTextUtil {
 	}
 
 	public static void renderBoatText(Boat boat, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-		boolean raft = BoatloadUtil.isRaft(boat);
+		boolean raft = boat.getVariant().isRaft();
 		if (boat instanceof LargeBoat) {
 			if (!raft) {
 				renderText(boat, poseStack, buffer, packedLight, 0.013F, 0.085D, 0.782D, 126.0F, false);

@@ -23,7 +23,7 @@ public abstract class BoatItemMixin {
 	private void playSound(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir, @Local Boat boat) {
 		Boat.Type type = boat.getVariant();
 		Block planks = type.getPlanks();
-		level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat).getPlaceSound(), SoundSource.BLOCKS, 0.25F, 0.8F);
+		level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat).getPlaceSound(), SoundSource.BLOCKS, 0.5F, 0.8F);
 		if (boat.isInWater()) {
 			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
 		}

@@ -30,42 +30,42 @@ import static net.minecraft.world.item.crafting.Ingredient.of;
 public class BoatloadItems {
 	public static final BoatloadItemSubRegistryHelper ITEMS = Boatload.REGISTRY_HELPER.getItemSubHelper();
 
-	public static DeferredItem<Item> OAK_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.OAK);
-	public static DeferredItem<Item> LARGE_OAK_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.OAK);
+	public static final DeferredItem<Item> OAK_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.OAK);
+	public static final DeferredItem<Item> LARGE_OAK_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.OAK);
 
-	public static DeferredItem<Item> SPRUCE_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.SPRUCE);
-	public static DeferredItem<Item> LARGE_SPRUCE_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.SPRUCE);
+	public static final DeferredItem<Item> SPRUCE_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.SPRUCE);
+	public static final DeferredItem<Item> LARGE_SPRUCE_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.SPRUCE);
 
-	public static DeferredItem<Item> BIRCH_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.BIRCH);
-	public static DeferredItem<Item> LARGE_BIRCH_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.BIRCH);
+	public static final DeferredItem<Item> BIRCH_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.BIRCH);
+	public static final DeferredItem<Item> LARGE_BIRCH_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.BIRCH);
 
-	public static DeferredItem<Item> JUNGLE_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.JUNGLE);
-	public static DeferredItem<Item> LARGE_JUNGLE_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.JUNGLE);
+	public static final DeferredItem<Item> JUNGLE_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.JUNGLE);
+	public static final DeferredItem<Item> LARGE_JUNGLE_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.JUNGLE);
 
-	public static DeferredItem<Item> ACACIA_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.ACACIA);
-	public static DeferredItem<Item> LARGE_ACACIA_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.ACACIA);
+	public static final DeferredItem<Item> ACACIA_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.ACACIA);
+	public static final DeferredItem<Item> LARGE_ACACIA_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.ACACIA);
 
-	public static DeferredItem<Item> DARK_OAK_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.DARK_OAK);
-	public static DeferredItem<Item> LARGE_DARK_OAK_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.DARK_OAK);
+	public static final DeferredItem<Item> DARK_OAK_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.DARK_OAK);
+	public static final DeferredItem<Item> LARGE_DARK_OAK_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.DARK_OAK);
 
-	public static DeferredItem<Item> MANGROVE_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.MANGROVE);
-	public static DeferredItem<Item> LARGE_MANGROVE_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.MANGROVE);
+	public static final DeferredItem<Item> MANGROVE_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.MANGROVE);
+	public static final DeferredItem<Item> LARGE_MANGROVE_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.MANGROVE);
 
-	public static DeferredItem<Item> CHERRY_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.CHERRY);
-	public static DeferredItem<Item> LARGE_CHERRY_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.CHERRY);
+	public static final DeferredItem<Item> CHERRY_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.CHERRY);
+	public static final DeferredItem<Item> LARGE_CHERRY_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.CHERRY);
 
-	public static DeferredItem<Item> BAMBOO_FURNACE_RAFT = ITEMS.createFurnaceBoat("bamboo_furnace_raft", BoatloadBoatType.BAMBOO);
-	public static DeferredItem<Item> WIDE_BAMBOO_RAFT = ITEMS.createLargeBoat("wide_bamboo_raft", BoatloadBoatType.BAMBOO);
+	public static final DeferredItem<Item> BAMBOO_FURNACE_RAFT = ITEMS.createFurnaceBoat("bamboo_furnace_raft", BoatloadBoatType.BAMBOO);
+	public static final DeferredItem<Item> WIDE_BAMBOO_RAFT = ITEMS.createLargeBoat("wide_bamboo_raft", BoatloadBoatType.BAMBOO);
 
-	public static DeferredItem<Item> CRIMSON_BOAT = ITEMS.createItem("crimson_boat", () -> new BoatItem(false, BoatloadEnums.CRIMSON_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
-	public static DeferredItem<Item> CRIMSON_CHEST_BOAT = ITEMS.createItem("crimson_chest_boat", () -> new BoatItem(true, BoatloadEnums.CRIMSON_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
-	public static DeferredItem<Item> CRIMSON_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.CRIMSON);
-	public static DeferredItem<Item> LARGE_CRIMSON_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.CRIMSON);
+	public static final DeferredItem<Item> CRIMSON_BOAT = ITEMS.createItem("crimson_boat", () -> new BoatItem(false, BoatloadEnums.CRIMSON_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
+	public static final DeferredItem<Item> CRIMSON_CHEST_BOAT = ITEMS.createItem("crimson_chest_boat", () -> new BoatItem(true, BoatloadEnums.CRIMSON_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
+	public static final DeferredItem<Item> CRIMSON_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.CRIMSON);
+	public static final DeferredItem<Item> LARGE_CRIMSON_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.CRIMSON);
 
-	public static DeferredItem<Item> WARPED_BOAT = ITEMS.createItem("warped_boat", () -> new BoatItem(false, BoatloadEnums.WARPED_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
-	public static DeferredItem<Item> WARPED_CHEST_BOAT = ITEMS.createItem("warped_chest_boat", () -> new BoatItem(true, BoatloadEnums.WARPED_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
-	public static DeferredItem<Item> WARPED_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.WARPED);
-	public static DeferredItem<Item> LARGE_WARPED_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.WARPED);
+	public static final DeferredItem<Item> WARPED_BOAT = ITEMS.createItem("warped_boat", () -> new BoatItem(false, BoatloadEnums.WARPED_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
+	public static final DeferredItem<Item> WARPED_CHEST_BOAT = ITEMS.createItem("warped_chest_boat", () -> new BoatItem(true, BoatloadEnums.WARPED_BOAT_TYPE.getValue(), new Item.Properties().stacksTo(1)));
+	public static final DeferredItem<Item> WARPED_FURNACE_BOAT = ITEMS.createFurnaceBoat(BoatloadBoatType.WARPED);
+	public static final DeferredItem<Item> LARGE_WARPED_BOAT = ITEMS.createLargeBoat(BoatloadBoatType.WARPED);
 
 	public static final DeferredItem<Item> PALE_OAK_FURNACE_BOAT = ITEMS.createItem("pale_oak_furnace_boat", BoatloadUtil.hasVanillaBackport() ? VBBoatTypes.PALE_OAK_FURNACE_BOAT : () -> new Item(new Item.Properties()));
 	public static final DeferredItem<Item> LARGE_PALE_OAK_BOAT = ITEMS.createItem("large_pale_oak_boat", BoatloadUtil.hasVanillaBackport() ? VBBoatTypes.LARGE_PALE_OAK_BOAT : () -> new Item(new Item.Properties()));

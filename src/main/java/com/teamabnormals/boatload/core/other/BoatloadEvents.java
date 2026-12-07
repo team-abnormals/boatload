@@ -7,7 +7,6 @@ import com.teamabnormals.boatload.core.other.BoatloadDataMaps.VehicleCushion;
 import com.teamabnormals.boatload.core.other.util.BoatloadChestUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.other.util.BoatloadTextUtil;
-import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -169,8 +168,8 @@ public class BoatloadEvents {
 		Level level = entity.level();
 		if (level.isClientSide && entity instanceof VehicleEntity && BoatloadChestUtil.hasEnderChest(entity)) {
 			if (entity.getRandom().nextFloat() < 0.04F) {
-				if (entity instanceof ChestBoat) {
-					Vec3 vec3 = BoatloadUtil.isRaft(entity) ? new Vec3(0.0D, 0.5D, -0.5D) : new Vec3(0.0D, 0.1875D, -0.5D);
+				if (entity instanceof ChestBoat boat) {
+					Vec3 vec3 = boat.getVariant().isRaft() ? new Vec3(0.0D, 0.5D, -0.5D) : new Vec3(0.0D, 0.1875D, -0.5D);
 					spawnEnderChestParticles(level, entity.position().add(vec3.yRot(-entity.getYRot() * Mth.DEG_TO_RAD)), entity.getRandom());
 				} else if (entity instanceof MinecartChest) {
 					spawnEnderChestParticles(level, entity.position().add(new Vec3(0.0D, 0.375D, 0.0D)), entity.getRandom());

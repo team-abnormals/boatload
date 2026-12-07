@@ -1,6 +1,7 @@
 package com.teamabnormals.boatload.common.entity.vehicle;
 
 import com.teamabnormals.boatload.common.inventory.FurnaceBoatMenu;
+import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.registry.BoatloadEntityTypes;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class FurnaceBoat extends BoatloadBoat implements HasCustomInventoryScreen, Container, MenuProvider {
+public class FurnaceBoat extends Boat implements HasCustomInventoryScreen, Container, MenuProvider {
 	private static final EntityDataAccessor<Integer> BURN_TIME = SynchedEntityData.defineId(FurnaceBoat.class, EntityDataSerializers.INT);
 	private int burnDuration;
 	private NonNullList<ItemStack> itemStacks = NonNullList.withSize(1, ItemStack.EMPTY);
@@ -223,12 +224,7 @@ public class FurnaceBoat extends BoatloadBoat implements HasCustomInventoryScree
 
 	@Override
 	public Item getDropItem() {
-		return this.getBoatloadBoatType().furnaceBoat().get();
-	}
-
-	@Override
-	public ItemStack getPickResult() {
-		return new ItemStack(this.getBoatloadBoatType().furnaceBoat().get());
+		return BoatloadBoatType.getTypeFromBaseType(this.getVariant()).furnaceBoat().get();
 	}
 
 	@Override

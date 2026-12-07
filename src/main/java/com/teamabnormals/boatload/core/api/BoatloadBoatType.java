@@ -1,7 +1,6 @@
 package com.teamabnormals.boatload.core.api;
 
 import com.google.common.collect.ImmutableList;
-import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.other.BoatloadEnums;
 import com.teamabnormals.boatload.core.registry.BoatloadItems;
@@ -12,7 +11,6 @@ import net.minecraft.world.entity.vehicle.Boat.Type;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-import javax.annotation.Nullable;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -70,47 +68,38 @@ public record BoatloadBoatType(ResourceLocation registryName, Boat.Type baseType
 		return OAK;
 	}
 
-	@Nullable
 	public static BoatloadBoatType getTypeFromBoat(Boat boatEntity) {
 		return getTypeFromAnyItem(boatEntity.getDropItem());
 	}
 
-	@Nullable
 	public static BoatloadBoatType getTypeFromAnyItem(Item boat) {
 		for (BoatloadBoatType type : values()) {
 			if (boat == type.boat().get() || boat == type.chestBoat().get() || boat == type.furnaceBoat().get() || boat == type.largeBoat().get()) {
 				return type;
 			}
 		}
-		return null;
+		return OAK;
 	}
 
-	@Nullable
 	public static BoatloadBoatType getTypeFromBoatItem(Item boat) {
 		for (BoatloadBoatType type : values()) {
 			if (boat == type.boat().get()) {
 				return type;
 			}
 		}
-		return null;
+		return OAK;
 	}
 
-	@Nullable
 	public static BoatloadBoatType getTypeFromBaseType(Boat.Type vanillaType) {
 		for (BoatloadBoatType type : values()) {
 			if (vanillaType == type.baseType()) {
 				return type;
 			}
 		}
-		return null;
+		return OAK;
 	}
 
-	@Nullable
 	public static Item getBaseBoat(Item boat) {
-		BoatloadBoatType type = getTypeFromAnyItem(boat);
-		if (type == null) {
-			return type.boat().get();
-		}
-		return null;
+		return getTypeFromAnyItem(boat).boat.get();
 	}
 }

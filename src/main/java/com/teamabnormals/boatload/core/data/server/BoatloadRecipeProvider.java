@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import com.teamabnormals.blueprint.core.api.conditions.BlueprintAndCondition;
 import com.teamabnormals.blueprint.core.api.conditions.ConfigValueCondition;
 import com.teamabnormals.blueprint.core.data.server.BlueprintRecipeProvider;
-import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.common.ChestVehicleRecipe;
 import com.teamabnormals.boatload.common.VehicleDecorationRecipe;
 import com.teamabnormals.boatload.core.Boatload;

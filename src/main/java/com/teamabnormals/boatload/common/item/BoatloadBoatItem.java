@@ -1,7 +1,6 @@
 package com.teamabnormals.boatload.common.item;
 
 import com.teamabnormals.boatload.common.dispenser.BoatloadBoatDispenseItemBehavior;
-import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -27,14 +26,14 @@ public class BoatloadBoatItem extends BoatItem {
 
 	@Override
 	public Boat getBoat(Level level, HitResult hitResult, ItemStack stack, Player player) {
-		BoatloadBoat boat = this.getBoatEntity(level, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z, stack);
+		Boat boat = this.getBoatEntity(level, hitResult.getLocation().x, hitResult.getLocation().y, hitResult.getLocation().z, stack);
 		if (level instanceof ServerLevel serverlevel) {
 			EntityType.<Boat>createDefaultStackConfig(serverlevel, stack, player).accept(boat);
 		}
 		return boat;
 	}
 
-	protected BoatloadBoat getBoatEntity(Level level, double x, double y, double z, ItemStack stack) {
+	protected Boat getBoatEntity(Level level, double x, double y, double z, ItemStack stack) {
 		return null;
 	}
 }

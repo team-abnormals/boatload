@@ -11,6 +11,7 @@ import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -67,18 +69,20 @@ public class BoatloadChestUtil {
 			if (state.getRenderShape() == RenderShape.INVISIBLE)
 				return;
 
-			boolean barrel = stack.is(Items.BARREL);
+			boolean barrel = block.getBlock() instanceof BarrelBlock;
 			boolean raft = boat.getVariant().isRaft();
 			float scale = 12.0F / (barrel ? 16.0F : 14.0F);
+
+			if (barrel) {
+				state = state.setValue(BarrelBlock.FACING, Direction.UP);
+			}
 
 			poseStack.pushPose();
 			poseStack.scale(scale, scale, scale);
 			poseStack.translate(0.5D, (raft ? 2.45D : -3.5D) / 16.0F, 1.0D + scale * 0.1D - 0.00238D);
 
 			if (barrel) {
-				poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
-				poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
-				poseStack.translate(0.095D, -1.0D, raft ? 1.021875D : 0.96875);
+				poseStack.translate(0.0D, raft? 0.021874D : -0.03125D, 0.09405D);
 			}
 
 			poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));

@@ -6,9 +6,7 @@ import com.teamabnormals.boatload.client.model.FurnaceBoatModel;
 import com.teamabnormals.boatload.client.model.FurnaceRaftModel;
 import com.teamabnormals.boatload.client.model.LargeBoatModel;
 import com.teamabnormals.boatload.client.model.WideRaftModel;
-import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.common.entity.vehicle.FurnaceBoat;
-import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.BoatloadModelLayers;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import net.minecraft.client.model.ListModel;
@@ -17,7 +15,6 @@ import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.Boat.Type;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 

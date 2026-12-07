@@ -1,9 +1,7 @@
 package com.teamabnormals.boatload.common.dispenser;
 
-import com.teamabnormals.boatload.common.entity.vehicle.BoatloadBoat;
 import com.teamabnormals.boatload.common.entity.vehicle.FurnaceBoat;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
-import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
@@ -39,7 +37,7 @@ public class BoatloadBoatDispenseItemBehavior extends DefaultDispenseItemBehavio
 		double d2 = vec3.y() + (double) ((float) direction.getStepY() * 1.125F);
 		double d3 = vec3.z() + (double) direction.getStepZ() * d0;
 		BlockPos blockpos = blockSource.pos().relative(direction);
-		BoatloadBoat boat = this.isLargeBoat ? new LargeBoat(serverlevel, d1, d2, d3) : new FurnaceBoat(serverlevel, d1, d2, d3);
+		Boat boat = this.isLargeBoat ? new LargeBoat(serverlevel, d1, d2, d3) : new FurnaceBoat(serverlevel, d1, d2, d3);
 		EntityType.<Boat>createDefaultStackConfig(serverlevel, item, null).accept(boat);
 		boat.setVariant(this.type);
 		boat.setYRot(direction.toYRot());

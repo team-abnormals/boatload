@@ -1,5 +1,6 @@
 package com.teamabnormals.boatload.common.entity.vehicle;
 
+import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.registry.BoatloadEntityTypes;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
@@ -16,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public class LargeBoat extends BoatloadBoat {
+public class LargeBoat extends Boat {
 
 	public LargeBoat(EntityType<? extends Boat> entityType, Level worldIn) {
 		super(entityType, worldIn);
@@ -56,12 +57,6 @@ public class LargeBoat extends BoatloadBoat {
 				i += 1;
 		}
 		return i;
-	}
-
-	@Override
-	protected void dropBreakItems() {
-		super.dropBreakItems();
-		super.dropBreakItems();
 	}
 
 	@Override
@@ -127,7 +122,7 @@ public class LargeBoat extends BoatloadBoat {
 
 			int index = this.getPassengers().indexOf(passenger);
 			int bigPassengers = this.getBigPassengers();
-			boolean raft = this.getBoatloadBoatType().raft();
+			boolean raft = this.getVariant().isRaft();
 
 			boolean rotate = false;
 			if (raft) {
@@ -157,7 +152,7 @@ public class LargeBoat extends BoatloadBoat {
 		float z = 0.0F;
 		int index = this.getPassengers().indexOf(passenger);
 		int bigPassengers = this.getBigPassengers();
-		boolean raft = this.getBoatloadBoatType().raft();
+		boolean raft = this.getVariant().isRaft();
 
 		boolean rotate = false;
 		if (raft) {
@@ -272,12 +267,12 @@ public class LargeBoat extends BoatloadBoat {
 		}
 
 
-		return new Vec3(z, this.getBoatloadBoatType().raft() ? (double) (dimensions.height() * 0.8888889F) : (double) (dimensions.height() / 3.0F), x)
+		return new Vec3(z, this.getVariant().isRaft() ? (double) (dimensions.height() * 0.8888889F) : (double) (dimensions.height() / 3.0F), x)
 				.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
 	}
 
 	@Override
 	public Item getDropItem() {
-		return this.getBoatloadBoatType().largeBoat().get();
+		return BoatloadBoatType.getTypeFromBaseType(this.getVariant()).largeBoat().get();
 	}
 }

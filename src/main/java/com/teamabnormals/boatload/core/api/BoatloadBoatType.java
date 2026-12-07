@@ -104,4 +104,13 @@ public record BoatloadBoatType(ResourceLocation registryName, Boat.Type baseType
 		}
 		return null;
 	}
+
+	@Nullable
+	public static Item getBaseBoat(Item boat) {
+		BoatloadBoatType type = getTypeFromAnyItem(boat);
+		if (type == null) {
+			return type.boat().get();
+		}
+		return null;
+	}
 }

@@ -7,6 +7,7 @@
   "mixins": [
     "AbstractMinecartMixin",
     "BoatMixin",
+    "BoatItemMixin",
     "BoatRecipeMixin",
     "ChestBoatMixin",
     "ContainerEntityMixin",

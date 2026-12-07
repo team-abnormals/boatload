@@ -46,8 +46,8 @@ public class BoatloadRecipeProvider extends BlueprintRecipeProvider {
 		SpecialRecipeBuilder.special(ChestVehicleRecipe::new).save(output, Boatload.MOD_ID + ":chest_vehicle");
 		SpecialRecipeBuilder.special(VehicleDecorationRecipe::new).save(output, Boatload.MOD_ID + ":vehicle_decoration");
 
-		BoatloadUtil.getFurnaceBoats().forEach(boat -> furnaceBoat(output, boat, boat.getType().boat().get()));
-		BoatloadUtil.getLargeBoats().forEach(boat -> largeBoat(output, boat, boat.getType().boat().get(), boat.getType().planks().get()));
+		BoatloadUtil.getFurnaceBoats().forEach(boat -> furnaceBoat(output, boat, BoatloadBoatType.getBaseBoat(boat)));
+		BoatloadUtil.getLargeBoats().forEach(boat -> largeBoat(output, boat, BoatloadBoatType.getBaseBoat(boat), BoatloadBoatType.getTypeFromAnyItem(boat).planks().get()));
 	}
 
 	public static void boatRecipes(RecipeOutput consumer, BoatloadBoatType boatType) {

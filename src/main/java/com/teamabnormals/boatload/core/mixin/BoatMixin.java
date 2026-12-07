@@ -12,6 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,7 +45,8 @@ public abstract class BoatMixin {
 		if ((Object) this instanceof IDataManager data) {
 			BoatloadBoatType type = BoatloadBoatType.getTypeFromAnyItem(this.getDropItem());
 			if (type != null && data.getValue(BoatloadTrackedData.CHEST) != null && BoatloadConfig.CLIENT.dynamicChestVehicleItemName.get()) {
-				cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(type.boat().get(), new ItemStackWrapper(data.getValue(BoatloadTrackedData.CHEST))));
+				ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
+				cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(type.boat().get(), new ItemStackWrapper(chest.isEmpty() ? new ItemStack(Items.CHEST) : chest)));
 			}
 		}
 	}

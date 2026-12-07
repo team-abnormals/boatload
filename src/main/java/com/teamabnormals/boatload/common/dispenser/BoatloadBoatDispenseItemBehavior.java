@@ -17,14 +17,14 @@ import net.minecraft.world.phys.Vec3;
 
 public class BoatloadBoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
 	private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
-	private final BoatloadBoatType type;
+	private final Boat.Type type;
 	private final boolean isLargeBoat;
 
-	public BoatloadBoatDispenseItemBehavior(BoatloadBoatType type) {
+	public BoatloadBoatDispenseItemBehavior(Boat.Type type) {
 		this(type, false);
 	}
 
-	public BoatloadBoatDispenseItemBehavior(BoatloadBoatType typeIn, boolean isLarge) {
+	public BoatloadBoatDispenseItemBehavior(Boat.Type typeIn, boolean isLarge) {
 		this.type = typeIn;
 		this.isLargeBoat = isLarge;
 	}
@@ -41,7 +41,7 @@ public class BoatloadBoatDispenseItemBehavior extends DefaultDispenseItemBehavio
 		BlockPos blockpos = blockSource.pos().relative(direction);
 		BoatloadBoat boat = this.isLargeBoat ? new LargeBoat(serverlevel, d1, d2, d3) : new FurnaceBoat(serverlevel, d1, d2, d3);
 		EntityType.<Boat>createDefaultStackConfig(serverlevel, item, null).accept(boat);
-		boat.setBoatloadBoatType(this.type);
+		boat.setVariant(this.type);
 		boat.setYRot(direction.toYRot());
 		double d4;
 		if (boat.canBoatInFluid(serverlevel.getFluidState(blockpos))) {

@@ -7,6 +7,7 @@ import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
@@ -53,5 +54,14 @@ public class BoatloadUtil {
 
 	public static boolean hasVanillaBackport() {
 		return ModList.get().isLoaded("vanillabackport");
+	}
+
+	public static ResourceLocation getBoatLocation(Boat.Type type) {
+		ResourceLocation loc = ResourceLocation.parse(type.getName());
+		if (loc.getNamespace().equals("minecraft")) {
+			return Boatload.location(type.getName());
+		} else {
+			return loc;
+		}
 	}
 }

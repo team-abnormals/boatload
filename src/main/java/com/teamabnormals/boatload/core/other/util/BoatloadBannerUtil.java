@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -12,24 +13,24 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.neoforged.neoforge.common.Tags;
 import org.joml.Quaternionf;
 
 public class BoatloadBannerUtil {
-
-	public static void attemptDropBanner(Entity boat) {
-		ItemStack banner = ((IDataManager) boat).getValue(BoatloadTrackedData.BANNER);
-		if (banner != null && !banner.isEmpty()) {
-			boat.spawnAtLocation(banner);
-		}
-	}
 
 	public static void renderBanner(Boat boat, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 		poseStack.pushPose();
@@ -78,5 +79,25 @@ public class BoatloadBannerUtil {
 			poseStack.popPose();
 		}
 		poseStack.popPose();
+	}
+
+	public static boolean addBannerToBoat(VehicleEntity vehicle, ItemStack stack, Level level, Player player, InteractionHand hand) {
+		IDataManager data = (IDataManager) vehicle;
+		ItemStack banner = data.getValue(BoatloadTrackedData.BANNER);
+		if (stack.getItem() instanceof BannerItem && banner.isEmpty()) {
+			level.playSound(null, vehicle, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.8F);
+			data.setValue(BoatloadTrackedData.BANNER, BoatloadUtil.consumeAndCopy(stack, player));
+			return true;
+		}
+
+		if (stack.is(Tags.Items.TOOLS_SHEAR) && !banner.isEmpty()) {
+			level.playSound(null, vehicle, SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0F, 1.0F);
+			vehicle.spawnAtLocation(banner, vehicle.getBbHeight());
+			stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+			data.setValue(BoatloadTrackedData.BANNER, ItemStack.EMPTY);
+			return true;
+		}
+
+		return false;
 	}
 }

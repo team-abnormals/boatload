@@ -12,9 +12,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -102,5 +106,19 @@ public class BoatloadUtil {
 		if (!level.isClientSide()) {
 			level.addFreshEntity(to);
 		}
+	}
+
+	public static ItemStack consumeAndCopy(ItemStack stack, Player player) {
+		ItemStack copy = stack.copy();
+		copy.setCount(1);
+		stack.consume(1, player);
+		return copy;
+	}
+
+	public static SoundType getSoundType(ItemStack stack, Level level, Entity entity) {
+		if (stack.getItem() instanceof BlockItem blockItem) {
+			return blockItem.getBlock().defaultBlockState().getSoundType(level, entity.blockPosition(), entity);
+		}
+		return null;
 	}
 }

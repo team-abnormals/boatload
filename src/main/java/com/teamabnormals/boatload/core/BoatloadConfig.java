@@ -12,8 +12,11 @@ public class BoatloadConfig {
 		public final BooleanValue furnaceBoats;
 		@ConfigKey("large_boats")
 		public final BooleanValue largeBoats;
+
 		public final BooleanValue boatFallDamage;
 		public final BooleanValue boatSounds;
+		public final BooleanValue placeItemsInVehicles;
+		public final BooleanValue removeItemsFromVehicles;
 
 		public final BooleanValue bannerBoats;
 		public final BooleanValue bannerDropsWhenBroken;
@@ -41,6 +44,8 @@ public class BoatloadConfig {
 			builder.pop();
 			builder.push("vehicles").comment("In this context, 'vehicle' refers to both boats and minecarts, not just boats");
 			this.vehicleNaming = builder.comment("If named vehicles will display their name on either side of their model", "The text can also be dyed with dyes and made to glow with glow ink").define("Vehicle naming", true);
+			this.placeItemsInVehicles = builder.comment("If shift right-clicking a vehicle with a chest, furnace, or other allowed content in hand will place it in the vehicle in-world").define("Place items in vehicles", true);
+			this.removeItemsFromVehicles = builder.comment("If shift right-clicking a vehicle that has a chest, furnace, or other content with a pickaxe or axe respectively will remove it in-world ").define("Remove items from vehicles", true);
 			builder.push("chests");
 			this.variantChestVehicles = builder.comment("If vehicles with chests will render the specific chest variant they were crafted with").define("Variant chest vehicles", true);
 			this.additionalChestVehicles = builder.comment("If additional non-wooden chests can be put in vehicles", "Anything in #boatload:additional_chests_allowed_in_vehicles, which by default is only Ender Chests").define("Additional chests vehicles", true);

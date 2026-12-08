@@ -10,14 +10,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
 
 public class BoatloadTextUtil {
 
@@ -91,5 +96,42 @@ public class BoatloadTextUtil {
 		}
 
 		return FastColor.ARGB32.color(0, (int) (FastColor.ARGB32.red(color) * 0.4D), (int) (FastColor.ARGB32.green(color) * 0.4D), (int) (FastColor.ARGB32.blue(color) * 0.4D));
+	}
+
+	public static boolean applyTextEffectsToVehicle(VehicleEntity vehicle, ItemStack stack, Level level, Player player) {
+		if (stack.getItem() instanceof NameTagItem) {
+			Component component = stack.get(DataComponents.CUSTOM_NAME);
+			if (component != null && !player.level().isClientSide()) {
+				vehicle.setCustomName(component);
+				stack.consume(1, player);
+				return true;
+			}
+		}
+
+		if (BoatloadTextUtil.isOarless(vehicle)) {
+			return false;
+		}
+
+		IDataManager data = (IDataManager) vehicle;
+		if (stack.getItem() instanceof DyeItem dyeItem) {
+			DyeColor textColor = data.getValue(BoatloadTrackedData.TEXT_COLOR);
+			if (dyeItem.getDyeColor() != textColor) {
+				level.playSound(null, vehicle, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+				stack.consume(1, player);
+				data.setValue(BoatloadTrackedData.TEXT_COLOR, dyeItem.getDyeColor());
+				return true;
+			}
+		}
+
+		boolean glowInkSac = stack.is(Items.GLOW_INK_SAC);
+		boolean hasGlowingText = data.getValue(BoatloadTrackedData.HAS_GLOWING_TEXT);
+		if ((stack.is(Items.INK_SAC) && hasGlowingText) || (glowInkSac && !hasGlowingText)) {
+			level.playSound(null, vehicle, glowInkSac ? SoundEvents.GLOW_INK_SAC_USE : SoundEvents.INK_SAC_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
+			stack.consume(1, player);
+			data.setValue(BoatloadTrackedData.HAS_GLOWING_TEXT, !hasGlowingText);
+			return true;
+		}
+
+		return false;
 	}
 }

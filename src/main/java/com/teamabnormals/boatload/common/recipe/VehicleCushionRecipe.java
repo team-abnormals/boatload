@@ -36,9 +36,7 @@ public class VehicleCushionRecipe extends CustomRecipe {
 			if (BOAT_INGREDIENT.test(stack) || MINECART_INGREDIENT.test(stack)) {
 				if (!vehicle.isEmpty()) return false;
 				vehicle = stack;
-			}
-
-			if (isCushion(stack)) {
+			} else if (isCushion(stack)) {
 				if (hasCushion) return false;
 				hasCushion = true;
 			} else {
@@ -46,7 +44,7 @@ public class VehicleCushionRecipe extends CustomRecipe {
 			}
 		}
 
-		return vehicle.isEmpty() || !hasCushion || !vehicle.has(BoatloadDataComponents.CUSHION);
+		return !vehicle.isEmpty() && hasCushion && !vehicle.has(BoatloadDataComponents.CUSHION);
 	}
 
 	@Override

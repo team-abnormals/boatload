@@ -34,9 +34,7 @@ public class BannerBoatRecipe extends CustomRecipe {
 			if (BOAT_INGREDIENT.test(stack)) {
 				if (!vehicle.isEmpty()) return false;
 				vehicle = stack;
-			}
-
-			if (BANNER_INGREDIENT.test(stack)) {
+			} else if (BANNER_INGREDIENT.test(stack)) {
 				if (hasBanner) return false;
 				hasBanner = true;
 			} else {
@@ -44,7 +42,7 @@ public class BannerBoatRecipe extends CustomRecipe {
 			}
 		}
 
-		return vehicle.isEmpty() || !hasBanner || !vehicle.has(BoatloadDataComponents.CUSHION);
+		return !vehicle.isEmpty() && hasBanner && !vehicle.has(BoatloadDataComponents.BANNER);
 	}
 
 	@Override
@@ -64,7 +62,7 @@ public class BannerBoatRecipe extends CustomRecipe {
 		for (int i = 0; i < input.size(); i++) {
 			ItemStack stack = input.getItem(i);
 			if (BANNER_INGREDIENT.test(stack)) {
-				result.set(BoatloadDataComponents.CUSHION, new ItemStackWrapper(stack.copyWithCount(1)));
+				result.set(BoatloadDataComponents.BANNER, new ItemStackWrapper(stack.copyWithCount(1)));
 				break;
 			}
 		}

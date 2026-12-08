@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
@@ -16,7 +17,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +33,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.OptionalInt;
 
 public class BoatloadChestUtil {
-	public static final Component ENDER_CHEST_TITLE = Component.translatable("container.enderchest");
+	public static final Component ENDER_CHEST_BOAT_TITLE = Component.translatable("container.boatload.ender_chest_boat");
+	public static final Component ENDER_CHEST_MINECART_TITLE = Component.translatable("container.boatload.ender_chest_minecart");
 	public static final String WITH_KEY = "tooltip.boatload.with";
 
 	public static boolean hasEnderChest(Entity vehicle) {
@@ -37,8 +42,22 @@ public class BoatloadChestUtil {
 		return stack.is(Items.ENDER_CHEST) && BoatloadConfig.COMMON.additionalChestVehicles.get();
 	}
 
-	public static OptionalInt openEnderChest(Player player) {
-		return player.openMenu(new SimpleMenuProvider((i, inventory, p) -> ChestMenu.threeRows(i, inventory, p.getEnderChestInventory()), ENDER_CHEST_TITLE));
+	public static OptionalInt openEnderChest(Player player, VehicleEntity vehicle) {
+		Component name = vehicle instanceof Minecart ? ENDER_CHEST_MINECART_TITLE : ENDER_CHEST_BOAT_TITLE;
+		if (BoatloadConfig.CLIENT.dynamicChestVehicleItemName.get()) {
+			ItemLike item = null;
+			if (vehicle instanceof AbstractMinecart) {
+				item = Items.MINECART;
+			} else if (vehicle instanceof Boat boat) {
+				item = BoatloadBoatType.getTypeFromBoat(boat).boat().get();
+			}
+
+			if (item != null) {
+				name = getDynamicChestBoatName(item, ItemStackWrapper.of(Items.ENDER_CHEST));
+			}
+		}
+
+		return player.openMenu(new SimpleMenuProvider((i, inventory, p) -> ChestMenu.threeRows(i, inventory, p.getEnderChestInventory()), name));
 	}
 
 	public static Component getDynamicChestBoatName(ItemLike item, ItemStackWrapper chest) {

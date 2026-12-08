@@ -20,6 +20,8 @@ public class BoatloadLanguageProvider extends BlueprintLanguageProvider {
 	@Override
 	protected void addTranslations() {
 		this.add(BoatloadChestUtil.WITH_KEY, "%s with %s");
+		this.add("container.boatload.ender_chest_boat", "Boat with Ender Chest");
+		this.add("container.boatload.ender_chest_minecart", "Minecart with Ender Chest");
 
 		this.add(BoatloadEntityTypes.FURNACE_BOAT.get(), "Boat with Furnace");
 		this.add(BoatloadEntityTypes.LARGE_BOAT.get(), "Large Boat");

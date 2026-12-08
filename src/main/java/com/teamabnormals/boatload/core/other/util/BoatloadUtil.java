@@ -4,9 +4,15 @@ import com.google.common.collect.Lists;
 import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.neoforged.fml.ModList;
 
 import java.util.List;
@@ -40,4 +46,25 @@ public class BoatloadUtil {
 			return loc;
 		}
 	}
+
+	public static void playPlaceSound(Level level, Boat boat) {
+		if (BoatloadConfig.COMMON.boatSounds.get()) {
+			Boat.Type type = boat.getVariant();
+			Block planks = type.getPlanks();
+			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat).getPlaceSound(), SoundSource.BLOCKS, 0.5F, 0.8F);
+			if (boat.isInWater()) {
+				level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
+			}
+		}
+	}
+
+	public static void playHitSound(Level level, Boat boat, boolean hitSound) {
+		if (BoatloadConfig.COMMON.boatSounds.get()) {
+			Boat.Type type = boat.getVariant();
+			Block planks = type.getPlanks();
+			SoundType soundType = planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat);
+			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), hitSound ? soundType.getHitSound() : soundType.getBreakSound(), SoundSource.BLOCKS, hitSound ? 0.25F : 0.5F, 0.8F);
+		}
+	}
+
 }

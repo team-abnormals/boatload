@@ -1,6 +1,7 @@
 package com.teamabnormals.boatload.core.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -21,11 +22,6 @@ public abstract class BoatItemMixin {
 
 	@Inject(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;awardStat(Lnet/minecraft/stats/Stat;)V"))
 	private void playSound(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir, @Local Boat boat) {
-		Boat.Type type = boat.getVariant();
-		Block planks = type.getPlanks();
-		level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat).getPlaceSound(), SoundSource.BLOCKS, 0.5F, 0.8F);
-		if (boat.isInWater()) {
-			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
-		}
+		BoatloadUtil.playPlaceSound(level, boat);
 	}
 }

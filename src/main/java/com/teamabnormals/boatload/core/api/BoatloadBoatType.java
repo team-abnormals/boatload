@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 public record BoatloadBoatType(ResourceLocation registryName, Boat.Type baseType, Supplier<Item> planks, Supplier<Item> boat, Supplier<Item> chestBoat, Supplier<Item> furnaceBoat, Supplier<Item> largeBoat, boolean fireproof, boolean raft) {
 
 	public BoatloadBoatType(ResourceLocation registryName, Supplier<Item> planks, Supplier<Item> boat, Supplier<Item> chestBoat, Supplier<Item> furnaceBoat, Supplier<Item> largeBoat, boolean fireproof, boolean raft) {
-		this(registryName, null, planks, boat, chestBoat, furnaceBoat, largeBoat, fireproof, raft);
+		this(registryName, Type.OAK, planks, boat, chestBoat, furnaceBoat, largeBoat, fireproof, raft);
 	}
 
 	private static final Set<BoatloadBoatType> BOAT_TYPES = new ObjectArraySet<>();

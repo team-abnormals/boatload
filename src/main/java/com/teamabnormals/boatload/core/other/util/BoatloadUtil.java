@@ -1,6 +1,8 @@
 package com.teamabnormals.boatload.core.other.util;
 
 import com.google.common.collect.Lists;
+import com.teamabnormals.blueprint.client.renderer.HasBlueprintBoatType;
+import com.teamabnormals.blueprint.common.world.storage.tracking.IDataManager;
 import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
@@ -11,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -73,4 +76,31 @@ public class BoatloadUtil {
 		}
 	}
 
+	@SuppressWarnings("removal")
+	public static void convertBoat(VehicleEntity from, VehicleEntity to) {
+		Level level = from.level();
+		IDataManager data = (IDataManager) from;
+
+		if (from instanceof Boat fromBoat && to instanceof Boat toBoat) {
+			toBoat.setVariant(fromBoat.getVariant());
+		}
+		if (from instanceof HasBlueprintBoatType fromBoat && to instanceof HasBlueprintBoatType toBoat) {
+			toBoat.setBoatType(fromBoat.getBoatType());
+		}
+
+		to.moveTo(from.getX(), from.getY(), from.getZ(), from.getYRot(), from.getXRot());
+		to.setYBodyRot(from.getYRot());
+		to.setYHeadRot(from.getYRot());
+
+		if (from.hasCustomName()) {
+			to.setCustomName(from.getCustomName());
+			to.setCustomNameVisible(from.isCustomNameVisible());
+		}
+
+		((IDataManager) to).setDataMap(data.getDataMap());
+		from.discard();
+		if (!level.isClientSide()) {
+			level.addFreshEntity(to);
+		}
+	}
 }

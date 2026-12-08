@@ -1,10 +1,12 @@
 package com.teamabnormals.boatload.core.other.util;
 
 import com.google.common.collect.Lists;
+import com.teamabnormals.boatload.common.entity.vehicle.LargeBoat;
 import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.fml.ModList;
 
 import java.util.List;
@@ -47,13 +51,14 @@ public class BoatloadUtil {
 		}
 	}
 
-	public static void playPlaceSound(Level level, Boat boat) {
+	public static void playPlaceSound(Level level, HitResult result, Boat boat) {
 		if (BoatloadConfig.COMMON.boatSounds.get()) {
 			Boat.Type type = boat.getVariant();
 			Block planks = type.getPlanks();
-			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat).getPlaceSound(), SoundSource.BLOCKS, 0.5F, 0.8F);
-			if (boat.isInWater()) {
-				level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
+			boolean large = boat instanceof LargeBoat;
+			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat).getPlaceSound(), SoundSource.BLOCKS, 0.75F, large ? 0.3F : 0.6F);
+			if (level.getFluidState(BlockPos.containing(result.getLocation())).is(Fluids.WATER)) {
+				level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.1F, large ? 0.75F : 1.0F);
 			}
 		}
 	}
@@ -62,8 +67,9 @@ public class BoatloadUtil {
 		if (BoatloadConfig.COMMON.boatSounds.get()) {
 			Boat.Type type = boat.getVariant();
 			Block planks = type.getPlanks();
+			boolean large = boat instanceof LargeBoat;
 			SoundType soundType = planks.defaultBlockState().getSoundType(level, boat.blockPosition(), boat);
-			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), hitSound ? soundType.getHitSound() : soundType.getBreakSound(), SoundSource.BLOCKS, hitSound ? 0.25F : 0.5F, 0.8F);
+			level.playSound(null, boat.getX(), boat.getY(), boat.getZ(), hitSound ? soundType.getHitSound() : soundType.getBreakSound(), SoundSource.BLOCKS, hitSound ? 0.75F : 1.0F, large ? 0.3F : 0.6F);
 		}
 	}
 

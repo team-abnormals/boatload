@@ -2,6 +2,7 @@ package com.teamabnormals.boatload.integration.jei;
 
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.core.Boatload;
+import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
@@ -30,9 +31,14 @@ public class VehicleDecorationRecipeMaker {
 		Ingredient boats = Ingredient.of(ItemTags.BOATS);
 
 		List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
-		recipes.add(createRecipe("minecart_cushion", Ingredient.of(BlueprintItemTags.MINECARTS), cushions));
-		recipes.add(createRecipe("boat_cushion", boats, cushions));
-		recipes.add(createRecipe("boat_banner", boats, Ingredient.of(ItemTags.BANNERS)));
+		if (BoatloadConfig.COMMON.vehicleCushions.get() && BoatloadConfig.COMMON.vehicleCushionCraftingRecipe.get()) {
+			recipes.add(createRecipe("minecart_cushion", Ingredient.of(BlueprintItemTags.MINECARTS), cushions));
+			recipes.add(createRecipe("boat_cushion", boats, cushions));
+		}
+
+		if (BoatloadConfig.COMMON.bannerBoats.get() && BoatloadConfig.COMMON.bannerBoatCraftingRecipe.get()) {
+			recipes.add(createRecipe("boat_banner", boats, Ingredient.of(ItemTags.BANNERS)));
+		}
 
 		return recipes;
 	}

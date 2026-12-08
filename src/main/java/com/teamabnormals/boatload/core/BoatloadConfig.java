@@ -19,6 +19,7 @@ public class BoatloadConfig {
 		public final BooleanValue removeItemsFromVehicles;
 
 		public final BooleanValue bannerBoats;
+		public final BooleanValue bannerBoatCraftingRecipe;
 		public final BooleanValue bannerDropsWhenBroken;
 
 		public final BooleanValue variantChestVehicles;
@@ -27,6 +28,7 @@ public class BoatloadConfig {
 
 		public final BooleanValue vehicleNaming;
 		public final BooleanValue vehicleCushions;
+		public final BooleanValue vehicleCushionCraftingRecipe;
 		public final BooleanValue vehicleCushionsDropWhenBroken;
 		public final BooleanValue vehicleCushionsPreventRiders;
 
@@ -39,6 +41,7 @@ public class BoatloadConfig {
 			this.boatSounds = builder.comment("If Boats should have place, hit, and break sounds", "These sounds are taken from their plank's sounds").define("Boat sounds", true);
 			builder.push("banners");
 			this.bannerBoats = builder.comment("If banners can be put on boats by right-clicking to look like a sail").define("Banner boats", true);
+			this.bannerBoatCraftingRecipe = builder.comment("If banners can be put on boats in the crafting table").define("Banner boat crafting recipe", true);
 			this.bannerDropsWhenBroken = builder.comment("If a boat will drop its equipped banner when broken", "If false, the boat will retain the banner as an item and have it the next time it is placed").define("Boat banners drop when broken", false);
 			builder.pop();
 			builder.pop();
@@ -53,6 +56,7 @@ public class BoatloadConfig {
 			builder.pop();
 			builder.push("cushions");
 			this.vehicleCushions = builder.comment("If wool carpets can be put on vehicles by right-clicking to give the boat a cushion", "This will be changed to use actual cushions in 26.3+").define("Vehicle cushions", true);
+			this.vehicleCushionCraftingRecipe = builder.comment("If cushions can be put on vehicles in the crafting table").define("Vehicle cushion crafting recipe", true);
 			this.vehicleCushionsDropWhenBroken = builder.comment("If a vehicle will drop its equipped cushion when broken", "If false, the vehicle will retain the cushion as an item and have it the next time it is placed").define("Vehicle cushions drop when broken", false);
 			this.vehicleCushionsPreventRiders = builder.comment("If non-player entities can not get into vehicles with cushions").define("Vehicle cushions prevent riders", true);
 			builder.pop();

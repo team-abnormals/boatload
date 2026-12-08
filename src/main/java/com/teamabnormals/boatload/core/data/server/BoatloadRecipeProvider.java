@@ -5,7 +5,8 @@ import com.teamabnormals.blueprint.core.api.conditions.BlueprintAndCondition;
 import com.teamabnormals.blueprint.core.api.conditions.ConfigValueCondition;
 import com.teamabnormals.blueprint.core.data.server.BlueprintRecipeProvider;
 import com.teamabnormals.boatload.common.recipe.ChestVehicleRecipe;
-import com.teamabnormals.boatload.common.recipe.VehicleDecorationRecipe;
+import com.teamabnormals.boatload.common.recipe.BannerBoatRecipe;
+import com.teamabnormals.boatload.common.recipe.VehicleCushionRecipe;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
@@ -43,7 +44,8 @@ public class BoatloadRecipeProvider extends BlueprintRecipeProvider {
 		chestBoat(output, BoatloadItems.WARPED_CHEST_BOAT.get(), BoatloadItems.WARPED_BOAT.get());
 
 		SpecialRecipeBuilder.special(ChestVehicleRecipe::new).save(output, Boatload.MOD_ID + ":chest_vehicle");
-		SpecialRecipeBuilder.special(VehicleDecorationRecipe::new).save(output, Boatload.MOD_ID + ":vehicle_decoration");
+		SpecialRecipeBuilder.special(BannerBoatRecipe::new).save(output, Boatload.MOD_ID + ":banner_boat");
+		SpecialRecipeBuilder.special(VehicleCushionRecipe::new).save(output, Boatload.MOD_ID + ":vehicle_cushion");
 
 		BoatloadUtil.getFurnaceBoats().forEach(boat -> furnaceBoat(output, boat, BoatloadBoatType.getBaseBoat(boat)));
 		BoatloadUtil.getLargeBoats().forEach(boat -> largeBoat(output, boat, BoatloadBoatType.getBaseBoat(boat), BoatloadBoatType.getTypeFromAnyItem(boat).planks().get()));

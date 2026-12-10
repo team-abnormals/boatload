@@ -66,19 +66,26 @@ public class VehicleDecorationRecipeMaker {
 		public void onDisplayedIngredientsUpdate(RecipeHolder<ShapelessRecipe> recipeHolder, List<IRecipeSlotDrawable> recipeSlots, IFocusGroup focuses) {
 			List<ItemStack> inputs = recipeSlots.stream()
 					.filter(slot -> slot.getRole() == RecipeIngredientRole.INPUT)
-					.map(slot -> slot.getDisplayedIngredient().map(ingredient -> ingredient.getCastIngredient(VanillaTypes.ITEM_STACK)).orElse(ItemStack.EMPTY))
-					.filter(stack -> !stack.isEmpty())
-					.toList();
+					.map(slot -> slot.getDisplayedItemStack().orElse(ItemStack.EMPTY))
+					.filter(stack -> !stack.isEmpty()).toList();
 
-			if (inputs.size() < 2) return;
+			if (inputs.size() != 2) return;
 
 			ItemStack vehicle = inputs.get(0);
 			ItemStack decoration = inputs.get(1);
 			ItemStack output = vehicle.copyWithCount(1);
 
-			if (decoration.is(ItemTags.BANNERS)) {
+			boolean bannerRecipe = decoration.is(ItemTags.BANNERS);
+			boolean cushionRecipe = BoatloadCushionUtil.getVehicleCushion(decoration).isPresent();
+			boolean validVehicle = vehicle.is(ItemTags.BOATS) || vehicle.is(BlueprintItemTags.MINECARTS);
+
+			if (!validVehicle || (!bannerRecipe && !cushionRecipe)) {
+				return;
+			}
+
+			if (bannerRecipe) {
 				output.set(BoatloadDataComponents.BANNER, new ItemStackWrapper(decoration));
-			} else if (BoatloadCushionUtil.getVehicleCushion(decoration).isPresent()) {
+			} else {
 				output.set(BoatloadDataComponents.CUSHION, new ItemStackWrapper(decoration));
 			}
 

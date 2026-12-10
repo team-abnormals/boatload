@@ -48,6 +48,6 @@ public class BoatloadModelLayers {
 
 	@SubscribeEvent
 	private static void registerAtlases(RegisterMaterialAtlasesEvent event) {
-		event.register(BoatloadMaterials.VEHICLE_CUSHION_SHEET, Boatload.location("vehicle_cushion"));
+		event.register(BoatloadMaterials.VEHICLE_CUSHION_SHEET, BoatloadMaterials.VEHICLE_CUSHION_ATLAS);
 	}
 }

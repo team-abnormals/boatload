@@ -6,6 +6,7 @@ import com.teamabnormals.boatload.common.item.FurnaceBoatItem;
 import com.teamabnormals.boatload.common.item.LargeBoatItem;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
+import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadItems;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.EventPriority;
@@ -28,7 +29,7 @@ public class VBBoatTypes {
 
 	@SubscribeEvent(priority = EventPriority.LOW)
 	public static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
-		if (event.getTabKey() == TOOLS_AND_UTILITIES) {
+		if (BoatloadUtil.hasVanillaBackport() && event.getTabKey() == TOOLS_AND_UTILITIES) {
 			BoatloadItems.addItemsAfter(event, ModItems.POPLAR_CHEST_BOAT.get(), BoatloadItems.POPLAR_FURNACE_BOAT, BoatloadItems.LARGE_POPLAR_BOAT);
 			BoatloadItems.addItemsAfter(event, ModItems.PALE_OAK_CHEST_BOAT.get(), BoatloadItems.PALE_OAK_FURNACE_BOAT, BoatloadItems.LARGE_PALE_OAK_BOAT);
 		}

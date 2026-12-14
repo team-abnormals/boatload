@@ -1,7 +1,6 @@
 package com.teamabnormals.boatload.client.renderer.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Transformation;
 import com.teamabnormals.blueprint.client.model.DynamicItemModel;
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.core.Boatload;
@@ -15,18 +14,10 @@ import com.teamabnormals.boatload.core.registry.BoatloadItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockElement;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.SimpleBakedModel;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
@@ -36,16 +27,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
-import net.neoforged.neoforge.client.model.QuadTransformers;
-import net.neoforged.neoforge.client.model.SimpleModelState;
-import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import static com.teamabnormals.blueprint.client.model.DynamicItemModel.*;
 
 @EventBusSubscriber(modid = Boatload.MOD_ID, value = Dist.CLIENT)
 public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer implements IClientItemExtensions {
-	private static final Map<ResourceLocation, List<BakedQuad>> OVERLAY_CACHE = new HashMap<>();
 	public static final DynamicVehicleItemRenderer INSTANCE = new DynamicVehicleItemRenderer();
 
 	public DynamicVehicleItemRenderer() {
@@ -94,16 +84,6 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		poseStack.popPose();
 	}
 
-	private void renderOverlay(ItemRenderer itemRenderer, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, ItemStack stack, TextureAtlasSprite sprite, BakedModel original) {
-		renderOverlay(itemRenderer, poseStack, buffer, packedLight, packedOverlay, stack, sprite, original, -1);
-	}
-
-	private void renderOverlay(ItemRenderer itemRenderer, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, ItemStack stack, TextureAtlasSprite sprite, BakedModel original, int tintColor) {
-		if (!isMissingSprite(sprite)) {
-			itemRenderer.render(stack, ItemDisplayContext.FIXED, true, poseStack, buffer, packedLight, packedOverlay, createOverlayModel(sprite, original, tintColor));
-		}
-	}
-
 	private TextureAtlasSprite getChestSprite(ModelManager manager, String folder, ItemStack chest) {
 		ResourceLocation location = chest.getItemHolder().getKey().location().withPrefix("item/" + folder);
 		TextureAtlasSprite sprite = getSprite(manager, location);
@@ -117,14 +97,6 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		}
 
 		return sprite;
-	}
-
-	private TextureAtlasSprite getSprite(ModelManager manager, ResourceLocation location) {
-		return manager.getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(location);
-	}
-
-	public static boolean isMissingSprite(TextureAtlasSprite sprite) {
-		return sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation());
 	}
 
 	private static String getFolderForItem(ItemStack stack) {
@@ -154,14 +126,10 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		return stack.is(Items.BAMBOO_CHEST_RAFT) || stack.is(BoatloadItems.BAMBOO_FURNACE_RAFT);
 	}
 
-	public static String getItemPath(ItemStack stack) {
-		return stack.getItemHolder().unwrapKey().map(key -> key.location().getPath().toString()).orElse("");
-	}
-
 	@SubscribeEvent
 	public static void registerAdditional(ModelEvent.RegisterAdditional event) {
 		for (String name : List.of("chest_minecart", "chest_boat", "chest_raft")) {
-			DynamicItemModel.register(event, name);
+			register(event, name);
 		}
 	}
 
@@ -174,7 +142,6 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 
 	@SubscribeEvent
 	public static void onModelBake(ModelEvent.ModifyBakingResult event) {
-		OVERLAY_CACHE.clear();
 		for (Item item : collectVehicles()) {
 			wrapModel(event, item);
 		}
@@ -191,54 +158,8 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 		}).toList();
 	}
 
-	private static BakedModel createOverlayModel(TextureAtlasSprite sprite, BakedModel original, int tintColor) {
-		List<BakedQuad> quads = OVERLAY_CACHE.computeIfAbsent(sprite.contents().name(), location -> {
-			List<BlockElement> elements = UnbakedGeometryHelper.createUnbakedItemElements(1, sprite);
-			return List.copyOf(UnbakedGeometryHelper.bakeElements(elements, material -> sprite, new SimpleModelState(Transformation.identity())));
-		});
-
-		if (tintColor != -1) {
-			quads = QuadTransformers.applyingColor(tintColor).process(quads);
-		}
-
-		Map<Direction, List<BakedQuad>> culledFaces = new EnumMap<>(Direction.class);
-		for (Direction direction : Direction.values()) {
-			culledFaces.put(direction, List.of());
-		}
-		return new SimpleBakedModel(quads, culledFaces, false, false, false, sprite, original.getTransforms(), ItemOverrides.EMPTY);
-	}
-
-	private static void wrapModel(ModelEvent.ModifyBakingResult event, Item item) {
-		ModelResourceLocation id = ModelResourceLocation.inventory(item.builtInRegistryHolder().key().location());
-		BakedModel original = event.getModels().get(id);
-		if (original != null) {
-			event.getModels().put(id, new WrappedGeneratedItemModel(original));
-		}
-	}
-
 	@Override
 	public BlockEntityWithoutLevelRenderer getCustomRenderer() {
 		return INSTANCE;
-	}
-
-	public static class WrappedGeneratedItemModel extends BakedModelWrapper<BakedModel> {
-		public WrappedGeneratedItemModel(BakedModel original) {
-			super(original);
-		}
-
-		public BakedModel getOriginal() {
-			return this.originalModel;
-		}
-
-		@Override
-		public BakedModel applyTransform(ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
-			this.originalModel.applyTransform(context, poseStack, leftHand);
-			return this;
-		}
-
-		@Override
-		public boolean isCustomRenderer() {
-			return true;
-		}
 	}
 }

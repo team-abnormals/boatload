@@ -6,7 +6,6 @@ import com.teamabnormals.boatload.core.BoatloadConfig;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.util.BoatloadCushionUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.ingredient.ICraftingGridHelper;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
@@ -49,21 +48,21 @@ public class VehicleDecorationRecipeMaker {
 	}
 
 	private static RecipeHolder<CraftingRecipe> createRecipe(String name, Ingredient vehicle, Ingredient decoration) {
-		NonNullList<Ingredient> ingredients = NonNullList.of(Ingredient.EMPTY, vehicle, decoration);
-		ShapelessRecipe recipe = new ShapelessRecipe("", CraftingBookCategory.MISC, vehicle.getItems()[0].copyWithCount(1), ingredients);
+		JEIVehicleDecorationRecipe recipe = new JEIVehicleDecorationRecipe(CraftingBookCategory.MISC, vehicle, decoration);
 		return new RecipeHolder<>(Boatload.location("vehicle_decoration/" + name), recipe);
 	}
 
-	public static class VehicleDecorationCategoryExtension implements ICraftingCategoryExtension<ShapelessRecipe> {
+	public static class VehicleDecorationCategoryExtension implements ICraftingCategoryExtension<JEIVehicleDecorationRecipe> {
 
 		@Override
-		public void setRecipe(RecipeHolder<ShapelessRecipe> recipeHolder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
-			craftingGridHelper.createAndSetIngredients(builder, recipeHolder.value().getIngredients(), 0, 0);
-			craftingGridHelper.createAndSetOutputs(builder, List.of(recipeHolder.value().getResultItem(Minecraft.getInstance().level.registryAccess())));
+		public void setRecipe(RecipeHolder<JEIVehicleDecorationRecipe> recipeHolder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
+			JEIVehicleDecorationRecipe recipe = recipeHolder.value();
+			craftingGridHelper.createAndSetIngredients(builder, List.of(recipe.getVehicle(), recipe.getDecoration()), 0, 0);
+			craftingGridHelper.createAndSetOutputs(builder, List.of(recipe.getResultItem(Minecraft.getInstance().level.registryAccess())));
 		}
 
 		@Override
-		public void onDisplayedIngredientsUpdate(RecipeHolder<ShapelessRecipe> recipeHolder, List<IRecipeSlotDrawable> recipeSlots, IFocusGroup focuses) {
+		public void onDisplayedIngredientsUpdate(RecipeHolder<JEIVehicleDecorationRecipe> recipeHolder, List<IRecipeSlotDrawable> recipeSlots, IFocusGroup focuses) {
 			List<ItemStack> inputs = recipeSlots.stream()
 					.filter(slot -> slot.getRole() == RecipeIngredientRole.INPUT)
 					.map(slot -> slot.getDisplayedItemStack().orElse(ItemStack.EMPTY))
@@ -90,6 +89,25 @@ public class VehicleDecorationRecipeMaker {
 			}
 
 			recipeSlots.stream().filter(slot -> slot.getRole() == RecipeIngredientRole.OUTPUT).findFirst().ifPresent(slot -> slot.createDisplayOverrides().addItemStack(output));
+		}
+	}
+
+	public static class JEIVehicleDecorationRecipe extends ShapelessRecipe {
+		private final Ingredient vehicle;
+		private final Ingredient decoration;
+
+		public JEIVehicleDecorationRecipe(CraftingBookCategory category, Ingredient vehicle, Ingredient decoration) {
+			super("", category, vehicle.getItems()[0].copyWithCount(1), NonNullList.of(Ingredient.EMPTY, vehicle, decoration));
+			this.vehicle = vehicle;
+			this.decoration = decoration;
+		}
+
+		public Ingredient getVehicle() {
+			return vehicle;
+		}
+
+		public Ingredient getDecoration() {
+			return decoration;
 		}
 	}
 }

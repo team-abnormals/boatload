@@ -20,7 +20,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
@@ -177,7 +176,7 @@ public class BoatloadChestUtil {
 	}
 
 	public static boolean removeChestFromVehicle(VehicleEntity vehicle, ItemStack stack, Level level, Player player, InteractionHand hand) {
-		if (!player.isSecondaryUseActive() || (!stack.is(ItemTags.PICKAXES) && !stack.is(ItemTags.AXES)) || vehicle instanceof Minecart) {
+		if (!player.isSecondaryUseActive() || !stack.is(ItemTags.HOES) || vehicle instanceof Minecart) {
 			return false;
 		}
 
@@ -185,12 +184,6 @@ public class BoatloadChestUtil {
 		ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
 		ItemStack dropStack = !chest.isEmpty() ? chest.copy() : vehicle instanceof AbstractMinecart minecart ? new ItemStack(minecart.getDisplayBlockState().getBlock().asItem()) : new ItemStack(Items.FURNACE);
 		SoundType sound = BoatloadUtil.getSoundType(dropStack, level, vehicle);
-		if (dropStack.getItem() instanceof BlockItem blockItem) {
-			BlockState block = blockItem.getBlock().defaultBlockState();
-			if (block.is(BlockTags.MINEABLE_WITH_PICKAXE) ? !stack.is(ItemTags.PICKAXES) : !stack.is(ItemTags.AXES)) {
-				return false;
-			}
-		}
 
 		if (vehicle instanceof AbstractMinecart minecart) {
 			Minecart newCart = EntityType.MINECART.create(level);

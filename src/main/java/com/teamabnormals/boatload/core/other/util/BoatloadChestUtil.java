@@ -33,6 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.BlockItem;
@@ -205,14 +206,16 @@ public class BoatloadChestUtil {
 
 		IDataManager data = (IDataManager) vehicle;
 		ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
-		ItemStack dropStack = !chest.isEmpty() ? chest.copy() : vehicle instanceof AbstractMinecart minecart ? new ItemStack(minecart.getDisplayBlockState().getBlock().asItem()) : new ItemStack(Items.FURNACE);
+		BoatloadBoatType typeForDrop = vehicle instanceof Boat boat ? BoatloadBoatType.getTypeFromBoat(boat) : null;
+		boolean chestBoat = typeForDrop != null && ((Boat) vehicle).getDropItem() == typeForDrop.chestBoat().get();
+		ItemStack dropStack = !chest.isEmpty() ? chest.copy() : chestBoat || vehicle instanceof MinecartChest ? new ItemStack(Items.CHEST) : vehicle instanceof AbstractMinecart minecart ? new ItemStack(minecart.getDisplayBlockState().getBlock().asItem()) : new ItemStack(Items.FURNACE);
 		SoundType sound = BoatloadUtil.getSoundType(dropStack, level, vehicle);
 
 		if (vehicle instanceof AbstractMinecart minecart) {
 			Minecart newCart = EntityType.MINECART.create(level);
 			if (newCart != null) {
 				stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-				Containers.dropItemStack(level, minecart.getX(), minecart.getY(), minecart.getZ(), new ItemStack(minecart.getDisplayBlockState().getBlock().asItem()));
+				Containers.dropItemStack(level, minecart.getX(), minecart.getY(), minecart.getZ(), dropStack);
 				if (minecart instanceof Container container && level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
 					Containers.dropContents(level, minecart, container);
 				}

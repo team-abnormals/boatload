@@ -4,14 +4,16 @@ import com.google.common.collect.Maps;
 import com.teamabnormals.blueprint.core.api.conditions.BlueprintAndCondition;
 import com.teamabnormals.blueprint.core.api.conditions.ConfigValueCondition;
 import com.teamabnormals.blueprint.core.data.server.BlueprintRecipeProvider;
-import com.teamabnormals.boatload.common.recipe.ChestVehicleRecipe;
+import com.teamabnormals.blueprint.core.util.CompatUtil;
 import com.teamabnormals.boatload.common.recipe.BannerBoatRecipe;
+import com.teamabnormals.boatload.common.recipe.ChestVehicleRecipe;
 import com.teamabnormals.boatload.common.recipe.VehicleCushionRecipe;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.other.util.BoatloadUtil;
 import com.teamabnormals.boatload.core.registry.BoatloadConditionSerializers;
 import com.teamabnormals.boatload.core.registry.BoatloadItems;
+import com.teamabnormals.boatload.integration.farmersdelight.FDRecipeProvider;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
@@ -49,6 +51,8 @@ public class BoatloadRecipeProvider extends BlueprintRecipeProvider {
 
 		BoatloadUtil.getFurnaceBoats().forEach(boat -> furnaceBoat(output, boat, BoatloadBoatType.getBaseBoat(boat)));
 		BoatloadUtil.getLargeBoats().forEach(boat -> largeBoat(output, boat, BoatloadBoatType.getBaseBoat(boat), BoatloadBoatType.getTypeFromAnyItem(boat).planks().get()));
+
+		if (CompatUtil.farmersDelight()) FDRecipeProvider.addRecipes(output);
 	}
 
 	public static void boatRecipes(RecipeOutput consumer, BoatloadBoatType boatType) {

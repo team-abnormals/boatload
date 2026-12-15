@@ -73,11 +73,12 @@ configurations {
 
 dependencies {
     implementation "com.teamabnormals:blueprint:${mc_version}-${blueprint}"
+    implementation "com.teamabnormals:woodworks:${mc_version}-${woodworks}"
 
     compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei}"
     runtimeOnly "mezz.jei:jei-${mc_version}-neoforge:${jei}"
 
-    implementation "maven.modrinth:farmers-delight:${mc_version}-${farmers_delight}"
+    datagenCompile "maven.modrinth:farmers-delight:${mc_version}-${farmers_delight}"
     datagenCompile "maven.modrinth:vanillabackport:${vanillabackport}"
     datagenCompile "maven.modrinth:platform:${platform}"
 }

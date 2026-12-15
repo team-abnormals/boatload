@@ -11,6 +11,7 @@
     "BoatRecipeMixin",
     "ChestBoatMixin",
     "ContainerEntityMixin",
+    "CuttingBoardRecipeMixin",
     "EntityMixin",
     "EntityTypeMixin",
     "InvWrapperMixin",

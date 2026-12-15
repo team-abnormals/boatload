@@ -12,6 +12,7 @@ import com.teamabnormals.boatload.core.api.BoatloadBoatType;
 import com.teamabnormals.boatload.core.api.ItemStackWrapper;
 import com.teamabnormals.boatload.core.other.BoatloadItemTags;
 import com.teamabnormals.boatload.core.other.BoatloadTrackedData;
+import com.teamabnormals.boatload.core.registry.BoatloadDataComponents;
 import com.teamabnormals.boatload.core.registry.BoatloadEntityTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -82,6 +83,28 @@ public class BoatloadChestUtil {
 
 	public static Component getDynamicChestBoatName(ItemLike item, ItemStackWrapper chest) {
 		return Component.translatable(WITH_KEY, new ItemStack(item).getHoverName(), chest.getItem().getHoverName());
+	}
+
+	public static void applyVehicleComponents(ItemStack result, ItemStack inputStack) {
+		if ((result.is(ItemTags.BOATS) || result.getItem() instanceof MinecartItem) && (inputStack.is(ItemTags.BOATS) || inputStack.getItem() instanceof MinecartItem)) {
+			result.applyComponents(inputStack.getComponents());
+		}
+	}
+
+	public static void applyChestComponent(ItemStack result, ItemStack inputStack) {
+		if (result.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.COMMON.variantChestVehicles.get() && inputStack.is(BoatloadItemTags.ALL_CHESTS_ALLOWED_IN_VEHICLES)) {
+			result.set(BoatloadDataComponents.CHEST, new ItemStackWrapper(inputStack.copy()));
+		}
+	}
+
+	public static ItemStack replaceChestResult(ItemStack result, ItemStack inputStack) {
+		if (result.is(Items.CHEST) && inputStack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS)) {
+			ItemStackWrapper chest = inputStack.get(BoatloadDataComponents.CHEST);
+			if (chest != null && !chest.getItem().isEmpty()) {
+				return chest.getItem().copyWithCount(result.getCount());
+			}
+		}
+		return result;
 	}
 
 	public static boolean shouldShowOriginalChest() {

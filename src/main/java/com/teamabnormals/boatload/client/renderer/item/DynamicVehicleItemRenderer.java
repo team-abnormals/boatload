@@ -1,7 +1,6 @@
 package com.teamabnormals.boatload.client.renderer.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.teamabnormals.blueprint.client.model.DynamicItemModel;
 import com.teamabnormals.blueprint.core.other.tags.BlueprintItemTags;
 import com.teamabnormals.boatload.core.Boatload;
 import com.teamabnormals.boatload.core.BoatloadConfig;
@@ -86,17 +85,18 @@ public class DynamicVehicleItemRenderer extends BlockEntityWithoutLevelRenderer 
 
 	private TextureAtlasSprite getChestSprite(ModelManager manager, String folder, ItemStack chest) {
 		ResourceLocation location = chest.getItemHolder().getKey().location().withPrefix("item/" + folder);
+		String trimmedPath = location.getPath().replace("trapped_", "").replace("waxed_", "");
+
 		TextureAtlasSprite sprite = getSprite(manager, location);
+		if (!isMissingSprite(sprite)) return sprite;
 
-		if (isMissingSprite(sprite)) {
-			sprite = getSprite(manager, location.withPath(location.getPath().replace("trapped_", "").replace("waxed_", "")));
-		}
+		sprite = getSprite(manager, location.withPath(trimmedPath));
+		if (!isMissingSprite(sprite)) return sprite;
 
-		if (isMissingSprite(sprite)) {
-			sprite = getSprite(manager, Boatload.location(location.getPath()));
-		}
+		sprite = getSprite(manager, Boatload.location(location.getPath()));
+		if (!isMissingSprite(sprite)) return sprite;
 
-		return sprite;
+		return getSprite(manager, Boatload.location(trimmedPath));
 	}
 
 	private static String getFolderForItem(ItemStack stack) {

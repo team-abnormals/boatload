@@ -93,11 +93,11 @@ public class BoatloadItems {
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
 		if (!BoatloadConfig.COMMON.furnaceBoats.get()) {
-			removeItems(event, BoatloadBoatType.values().stream().map(type -> type.furnaceBoat().get()).toArray(Item[]::new));
+			removeItems(event, BoatloadUtil.getFurnaceBoats().toArray(new Item[0]));
 		}
 
 		if (!BoatloadConfig.COMMON.largeBoats.get()) {
-			removeItems(event, BoatloadBoatType.values().stream().map(type -> type.largeBoat().get()).toArray(Item[]::new));
+			removeItems(event, BoatloadUtil.getLargeBoats().toArray(new Item[0]));
 		}
 
 		if (event.getTabKey() == TOOLS_AND_UTILITIES && BoatloadConfig.COMMON.additionalChestVehicles.get() && BoatloadConfig.COMMON.additionalChestVehiclesInCreative.get()) {
@@ -107,6 +107,9 @@ public class BoatloadItems {
 			tryInsertAfter(event, chestMinecart, enderChestMinecart, TabVisibility.PARENT_AND_SEARCH_TABS);
 
 			for (BoatloadBoatType type : BoatloadBoatType.values()) {
+				if (type.chestBoat().get() == null)
+					return;
+
 				ItemStack chestBoat = new ItemStack(type.chestBoat().get());
 				ItemStack enderChestBoat = chestBoat.copy();
 				enderChestBoat.set(BoatloadDataComponents.CHEST, ItemStackWrapper.of(Items.ENDER_CHEST));

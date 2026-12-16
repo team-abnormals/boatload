@@ -66,7 +66,7 @@ public class BoatloadChestUtil {
 
 	public static OptionalInt openEnderChest(Player player, VehicleEntity vehicle) {
 		Component name = vehicle instanceof Minecart ? ENDER_CHEST_MINECART_TITLE : ENDER_CHEST_BOAT_TITLE;
-		if (BoatloadConfig.CLIENT.dynamicChestVehicleItemName.get()) {
+		if (BoatloadConfig.COMMON.dynamicChestVehicleItemName.get()) {
 			ItemLike item = null;
 			if (vehicle instanceof AbstractMinecart) {
 				item = Items.MINECART;

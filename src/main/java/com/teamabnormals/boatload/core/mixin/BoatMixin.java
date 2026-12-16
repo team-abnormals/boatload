@@ -72,7 +72,7 @@ public abstract class BoatMixin extends VehicleEntity {
 	private void getTypeName(CallbackInfoReturnable<Component> cir) {
 		if ((Object) this instanceof IDataManager data) {
 			BoatloadBoatType type = BoatloadBoatType.getTypeFromAnyItem(this.getDropItem());
-			if (type != null && data.getValue(BoatloadTrackedData.CHEST) != null && BoatloadConfig.CLIENT.dynamicChestVehicleItemName.get()) {
+			if (type != null && data.getValue(BoatloadTrackedData.CHEST) != null && BoatloadConfig.COMMON.dynamicChestVehicleItemName.get()) {
 				ItemStack chest = data.getValue(BoatloadTrackedData.CHEST);
 				cir.setReturnValue(BoatloadChestUtil.getDynamicChestBoatName(type.boat().get(), new ItemStackWrapper(chest.isEmpty() ? new ItemStack(Items.CHEST) : chest)));
 			}

@@ -20,7 +20,7 @@ public class ItemStackMixin {
 
 	@Inject(method = "getName", at = @At("RETURN"), cancellable = true)
 	private void getName(ItemStack stack, CallbackInfoReturnable<Component> cir) {
-		if (stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.CLIENT.dynamicChestVehicleItemName.get()) {
+		if (stack.is(BoatloadItemTags.VEHICLES_WITH_CHESTS) && BoatloadConfig.COMMON.dynamicChestVehicleItemName.get()) {
 			ItemStackWrapper chest = stack.get(BoatloadDataComponents.CHEST);
 			if (chest != null) {
 				if (stack.is(Items.CHEST_MINECART)) {
